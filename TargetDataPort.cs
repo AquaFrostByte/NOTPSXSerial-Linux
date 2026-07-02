@@ -7,9 +7,10 @@
 using System;
 using System.IO.Ports;
 
-abstract public class TargetDataPort {
-    public TargetDataPort( string portName, SIOSpeed connectionType, int baudRate, Parity parity, int dataBits, StopBits stopBits ) { }
-    public TargetDataPort( string remoteHost, UInt32 remotePort, SIOSpeed connectionType ) { }
+abstract public class TargetDataPort
+{
+    public TargetDataPort(string portName, SIOSpeed connectionType, int baudRate, Parity parity, int dataBits, StopBits stopBits) { }
+    public TargetDataPort(string remoteHost, UInt32 remotePort, SIOSpeed connectionType) { }
 
     abstract public int BytesToRead { get; }
     abstract public int BytesToWrite { get; }
@@ -25,7 +26,7 @@ abstract public class TargetDataPort {
     abstract public void Close();
     abstract public int ReadByte();
     abstract public int ReadChar();
-    abstract public void Write( string text );
-    abstract public void Write( char[] buffer, int offset, int count );
-    abstract public void Write( byte[] buffer, int offset, int count );
+    abstract public void Write(string text);
+    abstract public void Write(char[] buffer, int offset, int count);
+    abstract public void Write(byte[] buffer, int offset, int count);
 }

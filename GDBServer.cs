@@ -34,7 +34,8 @@ using System.Collections.Generic;
 using System.Globalization;
 
 
-public class GDBServer {
+public class GDBServer
+{
 
     private static bool _enabled = false;
     public static bool IsEnabled => _enabled;
@@ -196,59 +197,68 @@ public class GDBServer {
     /// </summary>
     /// <param name="packet"></param>
     /// <returns></returns>
-    private static string CalculateChecksum( string packet ) {
+    private static string CalculateChecksum(string packet)
+    {
 
         byte checksum = 0;
-        foreach ( char c in packet ) {
+        foreach (char c in packet)
+        {
             checksum += (byte)c;
         }
 
         //checksum %= (byte)256;
-        return checksum.ToString( "X2" );
+        return checksum.ToString("X2");
     }
 
 
-    private static void Continue( string data ) {
+    private static void Continue(string data)
+    {
         // TODO: specify an addr?
-        Log.WriteLine( "Got continue request", LogType.Debug );
-        if ( data.Length == 9 ) {
+        Log.WriteLine("Got continue request", LogType.Debug);
+        if (data.Length == 9)
+        {
             // UNTESTED
             // To-do: Test it.
             // Got memory address to continue to
-            Log.WriteLine( "Got memory address to continue to", LogType.Debug );
-            CPU.SetHardwareBreakpoint( UInt32.Parse( data.Substring( 1, 8 ), NumberStyles.HexNumber ) );
+            Log.WriteLine("Got memory address to continue to", LogType.Debug);
+            CPU.SetHardwareBreakpoint(UInt32.Parse(data.Substring(1, 8), NumberStyles.HexNumber));
         }
-        lock ( SerialTarget.serialLock ) {
-            if ( TransferLogic.Cont( false ) ) {
-                SetHaltStateInternal( CPU.HaltState.RUNNING, false );
+        lock (SerialTarget.serialLock)
+        {
+            if (TransferLogic.Cont(false))
+            {
+                SetHaltStateInternal(CPU.HaltState.RUNNING, false);
             }
         }
 
-        SendGDBResponse( "OK" );
+        SendGDBResponse("OK");
     }
 
     /// <summary>
     /// Respond to GDB Detach 'D' packet
     /// </summary>
-    private static void Detach() {
-        Log.WriteLine( "Detaching from target...", LogType.Info );
+    private static void Detach()
+    {
+        Log.WriteLine("Detaching from target...", LogType.Info);
 
         // Do some stuff to detach from the target
         // Close & restart server
         ResetConnection();
 
-        SendGDBResponse( "OK" );
+        SendGDBResponse("OK");
     }
 
-    public static void DisableManifest() {
+    public static void DisableManifest()
+    {
         manifest_enabled = false;
     }
 
     /// <summary>
     /// Respond to GDB Extended Mode '!' packet
     /// </summary>
-    private static void EnableExtendedMode() {
-        SendGDBResponse( "OK" );
+    private static void EnableExtendedMode()
+    {
+        SendGDBResponse("OK");
     }
 
     /*public static void EnableManifest() {
@@ -261,17 +271,22 @@ public class GDBServer {
     /// </summary>
     /// <param name="address"></param>
     /// <returns></returns>
-    public static UInt32 GetInstructionCached( UInt32 address ) {
-        byte[] read_buffer = new byte[ 4 ];
+    public static UInt32 GetInstructionCached(UInt32 address)
+    {
+        byte[] read_buffer = new byte[4];
         UInt32 opcode = 0;
 
-        if ( original_opcode.ContainsKey( address ) ) {
-            opcode = original_opcode[ address ];
-        } else {
-            if ( GetMemory( address, 4, read_buffer ) ) {
+        if (original_opcode.ContainsKey(address))
+        {
+            opcode = original_opcode[address];
+        }
+        else
+        {
+            if (GetMemory(address, 4, read_buffer))
+            {
                 // To-do: Maybe grab larger chunks and parse
-                opcode = BitConverter.ToUInt32( read_buffer, 0 );
-                original_opcode[ address ] = opcode;
+                opcode = BitConverter.ToUInt32(read_buffer, 0);
+                original_opcode[address] = opcode;
             }
         }
 
@@ -285,12 +300,15 @@ public class GDBServer {
     /// <param name="length"></param>
     /// <param name="data"></param>
     /// <returns></returns>
-    public static bool GetMemory( uint address, uint length, byte[] data ) {
-        Log.WriteLine( "Getting memory from 0x" + address.ToString( "X8" ) + " for " + length.ToString() + " bytes", LogType.Debug );
+    public static bool GetMemory(uint address, uint length, byte[] data)
+    {
+        Log.WriteLine("Getting memory from 0x" + address.ToString("X8") + " for " + length.ToString() + " bytes", LogType.Debug);
 
-        lock ( SerialTarget.serialLock ) {
-            if ( !TransferLogic.ReadBytes( address, length, data ) ) {
-                Log.WriteLine( "Couldn't read bytes from Unirom!", LogType.Error );
+        lock (SerialTarget.serialLock)
+        {
+            if (!TransferLogic.ReadBytes(address, length, data))
+            {
+                Log.WriteLine("Couldn't read bytes from Unirom!", LogType.Error);
                 return false;
             }
         }
@@ -304,7 +322,8 @@ public class GDBServer {
     /// </summary>
     /// <param name="inChar"></param>
     /// <returns></returns>
-    private static byte GimmeNibble( char inChar ) {
+    private static byte GimmeNibble(char inChar)
+    {
 
         // TODO: lol not this
         /*switch ( inChar ) {
@@ -328,13 +347,13 @@ public class GDBServer {
         return 0;*/
 
         // Maybe this instead?        
-        if ( inChar >= '0' && inChar <= '9' )
+        if (inChar >= '0' && inChar <= '9')
             return (byte)(inChar - 48);
 
-        else if ( inChar >= 'A' && inChar <= 'F' )
+        else if (inChar >= 'A' && inChar <= 'F')
             return (byte)(inChar - 55);
 
-        else if ( inChar >= 'a' && inChar <= 'f' )
+        else if (inChar >= 'a' && inChar <= 'f')
             return (byte)(inChar - 87);
 
         // Not a valid hex char
@@ -344,11 +363,13 @@ public class GDBServer {
     /// <summary>
     /// User pressed Ctrl+C, do a thing
     /// </summary>
-    private static void HandleCtrlC() {
+    private static void HandleCtrlC()
+    {
 
-        lock ( SerialTarget.serialLock ) {
-            if ( TransferLogic.Halt( false ) )
-                SetHaltStateInternal( CPU.HaltState.HALT, true );
+        lock (SerialTarget.serialLock)
+        {
+            if (TransferLogic.Halt(false))
+                SetHaltStateInternal(CPU.HaltState.HALT, true);
         }
 
     }
@@ -357,23 +378,25 @@ public class GDBServer {
     /// Double check that the console's there
     /// when starting up
     /// </summary>
-    public static void Init() {
+    public static void Init()
+    {
 
-        Log.WriteLine( "Checking if Unirom is in debug mode...", LogType.Debug );
+        Log.WriteLine("Checking if Unirom is in debug mode...", LogType.Debug);
 
         // if it returns true, we might enter /m (monitor) mode, etc
         if (
-            !TransferLogic.ChallengeResponse( CommandMode.DEBUG )
-        ) {
-            Log.WriteLine( "Couldn't determine if Unirom is in debug mode.", LogType.Error );
+            !TransferLogic.ChallengeResponse(CommandMode.DEBUG)
+        )
+        {
+            Log.WriteLine("Couldn't determine if Unirom is in debug mode.", LogType.Error);
             return;
         }
 
         // More of a test than a requirement...
-        Log.WriteLine( "Grabbing initial state...", LogType.Debug );
+        Log.WriteLine("Grabbing initial state...", LogType.Debug);
         CPU.DumpRegs();
 
-        Log.WriteLine( "GDB server initialised" );
+        Log.WriteLine("GDB server initialised");
         _enabled = true;
     }
 
@@ -384,22 +407,24 @@ public class GDBServer {
     /// Respond to GDB Memory Read 'm' packet
     /// </summary>
     /// <param name="data"></param>
-    private static void MemoryRead( string data ) {
-        string[] parts = data.Substring( 1 ).Split( ',' );
-        uint address = uint.Parse( parts[ 0 ], System.Globalization.NumberStyles.HexNumber );
-        uint length = uint.Parse( parts[ 1 ], System.Globalization.NumberStyles.HexNumber );
-        byte[] read_buffer = new byte[ length ];
+    private static void MemoryRead(string data)
+    {
+        string[] parts = data.Substring(1).Split(',');
+        uint address = uint.Parse(parts[0], System.Globalization.NumberStyles.HexNumber);
+        uint length = uint.Parse(parts[1], System.Globalization.NumberStyles.HexNumber);
+        byte[] read_buffer = new byte[length];
         string response = "";
 
         //ReadCached( address, length, read_buffer );
-        GetMemory( address, length, read_buffer );
+        GetMemory(address, length, read_buffer);
 
-        for ( uint i = 0; i < length; i++ ) {
-            response += read_buffer[ i ].ToString( "X2" );
+        for (uint i = 0; i < length; i++)
+        {
+            response += read_buffer[i].ToString("X2");
         }
 
         //Console.WriteLine( "MemoryRead @ 0x"+ address.ToString("X8") + ":" + response );
-        SendGDBResponse( response );
+        SendGDBResponse(response);
     }
 
 
@@ -407,42 +432,48 @@ public class GDBServer {
     /// Parse and upload an $M packet - e.g. as a result of `load` in GDB
     /// </summary>
     /// <param name="data"></param>
-    private static void MemoryWrite( string data ) {
+    private static void MemoryWrite(string data)
+    {
 
         // TODO: validate memory regions
 
-        UInt32 address = UInt32.Parse( data.Substring( 1, data.IndexOf( "," ) - 1 ), NumberStyles.HexNumber );
+        UInt32 address = UInt32.Parse(data.Substring(1, data.IndexOf(",") - 1), NumberStyles.HexNumber);
 
         // Where in the string do we find the addr substring
-        int sizeStart = data.IndexOf( "," ) + 1;
-        int sizeEnd = data.IndexOf( ":" );
-        UInt32 length = UInt32.Parse( data.Substring( sizeStart, (sizeEnd - sizeStart) ), NumberStyles.HexNumber );
-        byte[] bytes_out = ParseHexBytes( data, sizeEnd + 1, length );
+        int sizeStart = data.IndexOf(",") + 1;
+        int sizeEnd = data.IndexOf(":");
+        UInt32 length = UInt32.Parse(data.Substring(sizeStart, (sizeEnd - sizeStart)), NumberStyles.HexNumber);
+        byte[] bytes_out = ParseHexBytes(data, sizeEnd + 1, length);
 
-        if ( !original_opcode.ContainsKey( address ) ) {
+        if (!original_opcode.ContainsKey(address))
+        {
 
-            PareseToCache( address, length, bytes_out );
+            PareseToCache(address, length, bytes_out);
         }
 
 
-        lock ( SerialTarget.serialLock ) {
-            TransferLogic.Command_SendBin( address, bytes_out );
+        lock (SerialTarget.serialLock)
+        {
+            TransferLogic.Command_SendBin(address, bytes_out);
         }
 
-        SendGDBResponse( "OK" );
+        SendGDBResponse("OK");
     }
 
-    private static void PareseToCache( UInt32 address, UInt32 length, byte[] read_buffer ) {
+    private static void PareseToCache(UInt32 address, UInt32 length, byte[] read_buffer)
+    {
         UInt32 instruction;
 
-        for ( uint i = 0; i < length; i += 4 ) {
-            if ( length - i < 4 )
+        for (uint i = 0; i < length; i += 4)
+        {
+            if (length - i < 4)
                 break; // derp?
 
-            instruction = BitConverter.ToUInt32( read_buffer, (int)i );
+            instruction = BitConverter.ToUInt32(read_buffer, (int)i);
 
-            if ( !original_opcode.ContainsKey( address + i ) && !CPU.IsBreakInstruction( instruction ) ) {
-                original_opcode[ address + i ] = instruction;
+            if (!original_opcode.ContainsKey(address + i) && !CPU.IsBreakInstruction(instruction))
+            {
+                original_opcode[address + i] = instruction;
             }
         }
     }
@@ -455,22 +486,25 @@ public class GDBServer {
     /// <param name="numBytesToRead"></param>
     /// <returns></returns>
     /// <exception cref="IndexOutOfRangeException"></exception>
-    public static byte[] ParseHexBytes( string inString, int startChar, UInt32 numBytesToRead ) {
+    public static byte[] ParseHexBytes(string inString, int startChar, UInt32 numBytesToRead)
+    {
 
-        if ( inString.Length < startChar + (numBytesToRead * 2) ) {
-            throw new IndexOutOfRangeException( "Input string is too short!" );
+        if (inString.Length < startChar + (numBytesToRead * 2))
+        {
+            throw new IndexOutOfRangeException("Input string is too short!");
         }
 
-        byte[] outBytes = new byte[ numBytesToRead ];
+        byte[] outBytes = new byte[numBytesToRead];
 
         byte activeByte;
         int charPos = 0;
 
-        for ( int i = startChar; i < startChar + (numBytesToRead * 2); i += 2 ) {
-            char first = inString[ i ];
-            char second = inString[ i + 1 ];
-            activeByte = (byte)((GimmeNibble( first ) << 4) | GimmeNibble( second ));
-            outBytes[ charPos++ ] = activeByte;
+        for (int i = startChar; i < startChar + (numBytesToRead * 2); i += 2)
+        {
+            char first = inString[i];
+            char second = inString[i + 1];
+            activeByte = (byte)((GimmeNibble(first) << 4) | GimmeNibble(second));
+            outBytes[charPos++] = activeByte;
         }
 
         return outBytes;
@@ -481,11 +515,13 @@ public class GDBServer {
     /// Receive a command and do some stuff with it
     /// </summary>
     /// <param name="data"></param>
-    private static void ProcessCommand( string data ) {
+    private static void ProcessCommand(string data)
+    {
 
         //Console.WriteLine( "Got command " + data );
 
-        switch ( data[ 0 ] ) {
+        switch (data[0])
+        {
             case '!':
                 EnableExtendedMode();
                 break;
@@ -495,12 +531,13 @@ public class GDBServer {
                 break;
 
             case 'c': // Continue - c [addr]
-                Continue( data );
+                Continue(data);
                 break;
 
             case 's': // Step - s [addr]
-                lock ( SerialTarget.serialLock ) {
-                    Step( data, emulate_steps );
+                lock (SerialTarget.serialLock)
+                {
+                    Step(data, emulate_steps);
                 }
                 break;
 
@@ -513,77 +550,108 @@ public class GDBServer {
                 break;
 
             case 'G': // Write registers
-                WriteRegisters( data );
+                WriteRegisters(data);
                 break;
 
             case 'H': // thread stuff
-                if ( data.StartsWith( "Hc0" ) ) {
-                    SendGDBResponse( "OK" );
-                } else if ( data.StartsWith( "Hc-1" ) ) {
-                    SendGDBResponse( "OK" );
-                } else if ( data.StartsWith( "Hg0" ) ) {
-                    SendGDBResponse( "OK" );
-                } else Unimplemented( data );
+                if (data.StartsWith("Hc0"))
+                {
+                    SendGDBResponse("OK");
+                }
+                else if (data.StartsWith("Hc-1"))
+                {
+                    SendGDBResponse("OK");
+                }
+                else if (data.StartsWith("Hg0"))
+                {
+                    SendGDBResponse("OK");
+                }
+                else Unimplemented(data);
                 break;
 
             case 'm': // Read memory
-                MemoryRead( data );
+                MemoryRead(data);
                 break;
 
             case 'M': // Write memory
-                MemoryWrite( data );
+                MemoryWrite(data);
                 break;
 
             case 'p': // Read single register
-                ReadRegister( data );
+                ReadRegister(data);
                 break;
 
             case 'P': // Write single register
-                WriteRegister( data );
+                WriteRegister(data);
                 break;
 
             case 'q':
-                if ( data.StartsWith( "qAttached" ) ) {
-                    SendGDBResponse( "1" );
-                } else if ( data.StartsWith( "qC" ) ) {
+                if (data.StartsWith("qAttached"))
+                {
+                    SendGDBResponse("1");
+                }
+                else if (data.StartsWith("qC"))
+                {
                     // Get Thread ID, always 00
-                    SendGDBResponse( "QC00" );
-                } else if ( data.StartsWith( "qSupported" ) ) {
-                    if ( manifest_enabled ) {
-                        SendGDBResponse( "PacketSize=4000;qXfer:features:read+;qXfer:threads:read+;qXfer:memory-map:read+;QStartNoAckMode+" );
-                    } else {
-                        SendGDBResponse( "PacketSize=4000;qXfer:threads:read+;QStartNoAckMode+" );
+                    SendGDBResponse("QC00");
+                }
+                else if (data.StartsWith("qSupported"))
+                {
+                    if (manifest_enabled)
+                    {
+                        SendGDBResponse("PacketSize=4000;qXfer:features:read+;qXfer:threads:read+;qXfer:memory-map:read+;QStartNoAckMode+");
+                    }
+                    else
+                    {
+                        SendGDBResponse("PacketSize=4000;qXfer:threads:read+;QStartNoAckMode+");
                     }
 
-                } else if ( manifest_enabled && data.StartsWith( "qXfer:features:read:target.xml:" ) ) {
-                    SendPagedResponse( targetXML );
-                } else if ( data.StartsWith( "qXfer:memory-map:read::" ) ) {
-                    SendPagedResponse( memoryMap );
-                } else if ( data.StartsWith( "qXfer:threads:read::" ) ) {
-                    SendPagedResponse( "<?xml version=\"1.0\"?><threads></threads>" );
-                } else if ( data.StartsWith( "qRcmd" ) ) {
+                }
+                else if (manifest_enabled && data.StartsWith("qXfer:features:read:target.xml:"))
+                {
+                    SendPagedResponse(targetXML);
+                }
+                else if (data.StartsWith("qXfer:memory-map:read::"))
+                {
+                    SendPagedResponse(memoryMap);
+                }
+                else if (data.StartsWith("qXfer:threads:read::"))
+                {
+                    SendPagedResponse("<?xml version=\"1.0\"?><threads></threads>");
+                }
+                else if (data.StartsWith("qRcmd"))
+                {
                     // To-do: Process monitor commands
-                    ProcessMonitorCommand( data );
-                } else Unimplemented( data );
+                    ProcessMonitorCommand(data);
+                }
+                else Unimplemented(data);
                 break;
 
             case 'Q':
-                if ( data.StartsWith( "QStartNoAckMode" ) ) {
-                    SendGDBResponse( "OK" );
+                if (data.StartsWith("QStartNoAckMode"))
+                {
+                    SendGDBResponse("OK");
                     ack_enabled = false;
-                } else Unimplemented( data );
+                }
+                else Unimplemented(data);
                 break;
 
             case 'v':
-                if ( data.StartsWith( "vAttach" ) ) {
+                if (data.StartsWith("vAttach"))
+                {
                     // 
-                    Unimplemented( data );
-                } else if ( data.StartsWith( "vMustReplyEmpty" ) ) {
-                    SendGDBResponse( "" );
-                } else if ( data.StartsWith( "vKill;" ) ) {
+                    Unimplemented(data);
+                }
+                else if (data.StartsWith("vMustReplyEmpty"))
+                {
+                    SendGDBResponse("");
+                }
+                else if (data.StartsWith("vKill;"))
+                {
                     // Kill the process
-                    SendGDBResponse( "OK" );
-                } else Unimplemented( data );
+                    SendGDBResponse("OK");
+                }
+                else Unimplemented(data);
                 break;
 
             case 'X':
@@ -592,10 +660,11 @@ public class GDBServer {
                 // E.g. to signal the start of mem writes with 
                 // $Xffffffff8000f800,0:#e4
                 //Console.WriteLine( "Pausing the PSX for uploads..." );
-                lock ( SerialTarget.serialLock ) {
-                    TransferLogic.ChallengeResponse( CommandMode.HALT );
+                lock (SerialTarget.serialLock)
+                {
+                    TransferLogic.ChallengeResponse(CommandMode.HALT);
                 }
-                SendGDBResponse( "" );
+                SendGDBResponse("");
                 break;
 
             // Comment out, let GDB manage writing breakpoints
@@ -611,7 +680,7 @@ public class GDBServer {
                 break;*/
 
             default:
-                Unimplemented( data );
+                Unimplemented(data);
                 break;
         }
 
@@ -622,7 +691,8 @@ public class GDBServer {
     /// Get data and do a thing with it
     /// </summary>
     /// <param name="Data"></param>
-    public static void ProcessData( string Data ) {
+    public static void ProcessData(string Data)
+    {
 
         char[] packet = Data.ToCharArray();
         string packetData = "";
@@ -631,87 +701,105 @@ public class GDBServer {
         int size = Data.Length;
 
         //  This one isn't sent in plain text
-        if ( Data[ 0 ] == (byte)0x03 ) {
+        if (Data[0] == (byte)0x03)
+        {
             //Console.WriteLine( "Got a ^C" );
             HandleCtrlC();
             return;
         }
 
         // TODO: this could maybe be done nicer?
-        if ( stitchingPacketsTogether ) {
+        if (stitchingPacketsTogether)
+        {
             // rip GC, #yolo
             //Console.WriteLine( "Adding partial packet, len= " + Data.Length );
             activePacketString += Data;
             // did we reach the end?
-            if ( Data.IndexOf( "#" ) == Data.Length - 2 - 1 ) {
+            if (Data.IndexOf("#") == Data.Length - 2 - 1)
+            {
                 stitchingPacketsTogether = false;
                 // now re-call this function with the completed packet
-                ProcessData( activePacketString );
+                ProcessData(activePacketString);
             }
             return;
         }
 
         //Console.WriteLine( "Processing data: " + Data );
-        while ( size > 0 ) {
-            char c = packet[ offset++ ];
+        while (size > 0)
+        {
+            char c = packet[offset++];
             size--;
-            if ( c == '+' ) {
+            if (c == '+')
+            {
                 SendAck();
             }
-            if ( c == '$' ) {
-                int end = Data.IndexOf( '#', offset );
-                if ( end == -1 ) {
+            if (c == '$')
+            {
+                int end = Data.IndexOf('#', offset);
+                if (end == -1)
+                {
                     //Console.WriteLine( "Partial packet, len=" + Data.Length );
                     stitchingPacketsTogether = true;
                     activePacketString = Data;
                     return;
                 }
 
-                packetData = Data.Substring( offset, end - offset );
+                packetData = Data.Substring(offset, end - offset);
                 //Console.WriteLine( "Packet data: " + packetData );
-                our_checksum = CalculateChecksum( packetData );
+                our_checksum = CalculateChecksum(packetData);
                 size -= (end - offset);
                 offset = end;
-            } else if ( c == '#' ) {
-                string checksum = Data.Substring( offset, 2 );
+            }
+            else if (c == '#')
+            {
+                string checksum = Data.Substring(offset, 2);
                 //Console.WriteLine( "Checksum: " + checksum );
                 //Console.WriteLine( "Our checksum: " + our_checksum );
-                if ( checksum.ToUpper().Equals( our_checksum ) ) {
+                if (checksum.ToUpper().Equals(our_checksum))
+                {
                     //Console.WriteLine( "Checksums match!" );
-                    if ( ack_enabled )
+                    if (ack_enabled)
                         SendAck();
 
-                    ProcessCommand( packetData );
+                    ProcessCommand(packetData);
                     //Bridge.Send( "$" + packetData + "#" + CalculateChecksum( packetData ));
                     //ProcessPacket( packetData );
-                } else {
-                    Log.WriteLine( "Checksums don't match!", LogType.Error );
+                }
+                else
+                {
+                    Log.WriteLine("Checksums don't match!", LogType.Error);
                 }
                 offset += 2;
                 size -= 3;
-            } else if ( c == '-' ) {
-                Log.WriteLine( "Negative ACK", LogType.Error );
+            }
+            else if (c == '-')
+            {
+                Log.WriteLine("Negative ACK", LogType.Error);
             }
         }
     }
 
-    private static void ProcessMonitorCommand( string data ) {
-        Log.WriteLine( "Got qRcmd: " + data, LogType.Debug );
-        SendGDBResponse( "OK" );
+    private static void ProcessMonitorCommand(string data)
+    {
+        Log.WriteLine("Got qRcmd: " + data, LogType.Debug);
+        SendGDBResponse("OK");
     }
 
 
     /// <summary>
     /// Respond to GDB Query '?' packet
     /// </summary>
-    private static void QueryHaltReason() {
-        switch ( CPU.GetHaltState() ) {
-            case CPU.HaltState.RUNNING: SendGDBResponse( "S00" ); break;
-            case CPU.HaltState.HALT: SendGDBResponse( "S05" ); break;
+    private static void QueryHaltReason()
+    {
+        switch (CPU.GetHaltState())
+        {
+            case CPU.HaltState.RUNNING: SendGDBResponse("S00"); break;
+            case CPU.HaltState.HALT: SendGDBResponse("S05"); break;
         }
     }
 
-    private static void ReadCached( UInt32 address, UInt32 length, byte[] read_buffer ) {
+    private static void ReadCached(UInt32 address, UInt32 length, byte[] read_buffer)
+    {
         UInt32 instruction;
 
 
@@ -719,14 +807,18 @@ public class GDBServer {
         // If not found, fetch memory and push it to cache + buffer
 
         // Just grab the whole chunk for now if we don't have the start
-        if ( original_opcode.ContainsKey( address ) ) {
-            for ( uint i = 0; i < length; i += 4 ) {
-                instruction = GetInstructionCached( address + i );
-                Array.Copy( BitConverter.GetBytes( instruction ), 0, read_buffer, i, (length - i < 4) ? length - i : 4 );
+        if (original_opcode.ContainsKey(address))
+        {
+            for (uint i = 0; i < length; i += 4)
+            {
+                instruction = GetInstructionCached(address + i);
+                Array.Copy(BitConverter.GetBytes(instruction), 0, read_buffer, i, (length - i < 4) ? length - i : 4);
             }
-        } else {
-            GetMemory( address, length, read_buffer );
-            PareseToCache( address, length, read_buffer );
+        }
+        else
+        {
+            GetMemory(address, length, read_buffer);
+            PareseToCache(address, length, read_buffer);
         }
     }
 
@@ -734,26 +826,31 @@ public class GDBServer {
     /// Respond to GDB Read Register 'p' packet
     /// </summary>
     /// <param name="data"></param>
-    private static void ReadRegister( string data ) {
-        if ( (data.Length != 12) || (data.Substring( 3, 1 ) != "=") ) {
-            SendGDBResponse( "E00" );
-        } else {
-            uint reg_num = uint.Parse( data.Substring( 1, 2 ), System.Globalization.NumberStyles.HexNumber );
+    private static void ReadRegister(string data)
+    {
+        if ((data.Length != 12) || (data.Substring(3, 1) != "="))
+        {
+            SendGDBResponse("E00");
+        }
+        else
+        {
+            uint reg_num = uint.Parse(data.Substring(1, 2), System.Globalization.NumberStyles.HexNumber);
 
-            lock ( SerialTarget.serialLock ) {
+            lock (SerialTarget.serialLock)
+            {
 
                 bool wasRunning = CPU.GetHaltState() == CPU.HaltState.RUNNING;
 
-                if ( wasRunning )
-                    TransferLogic.Halt( false );
+                if (wasRunning)
+                    TransferLogic.Halt(false);
 
                 CPU.GetRegs();
 
-                if ( wasRunning )
-                    TransferLogic.Cont( false );
+                if (wasRunning)
+                    TransferLogic.Cont(false);
 
             }
-            CPU.GetOneRegisterBE( reg_num ).ToString( "X8" );
+            CPU.GetOneRegisterBE(reg_num).ToString("X8");
 
         }
     }
@@ -761,42 +858,47 @@ public class GDBServer {
     /// <summary>
     /// Respond to GDB Read Register 'g' packet
     /// </summary>
-    private static void ReadRegisters() {
+    private static void ReadRegisters()
+    {
         string register_data = "";
 
         CPU.GetRegs();
 
-        for ( uint i = 0; i < 72; i++ )
-            register_data += CPU.GetOneRegisterBE( i ).ToString( "X8" );
+        for (uint i = 0; i < 72; i++)
+            register_data += CPU.GetOneRegisterBE(i).ToString("X8");
 
-        SendGDBResponse( register_data );
+        SendGDBResponse(register_data);
     }
 
-    public static void ResetConnection() {
+    public static void ResetConnection()
+    {
         ack_enabled = true;
     }
 
     /// <summary>
     /// Send GDB a packet acknowledgement(only in ack mode)
     /// </summary>
-    private static void SendAck() {
-        Bridge.Send( "+" );
+    private static void SendAck()
+    {
+        Bridge.Send("+");
     }
 
     /// <summary>
     /// The main function used for replying to GDB
     /// </summary>
     /// <param name="response"></param>
-    private static void SendGDBResponse( string response ) {
-        Bridge.Send( "$" + response + "#" + CalculateChecksum( response ) );
+    private static void SendGDBResponse(string response)
+    {
+        Bridge.Send("$" + response + "#" + CalculateChecksum(response));
     }
 
     /// <summary>
     /// Send GDB a Paged response
     /// </summary>
     /// <param name="response"></param>
-    private static void SendPagedResponse( string response ) {
-        Bridge.Send( "$l" + response + "#" + CalculateChecksum( response ) );
+    private static void SendPagedResponse(string response)
+    {
+        Bridge.Send("$l" + response + "#" + CalculateChecksum(response));
     }
 
     /// <summary>
@@ -804,13 +906,18 @@ public class GDBServer {
     /// </summary>
     /// <param name="inState"></param>
     /// <param name="notifyGDB"></param>
-    public static void SetHaltStateInternal( CPU.HaltState inState, bool notifyGDB ) {
-        CPU.SetHaltState( inState );
-        if ( notifyGDB ) {
-            if ( CPU.GetHaltState() == CPU.HaltState.RUNNING ) {
-                SendGDBResponse( "S00" );
-            } else {
-                SendGDBResponse( "S05" );
+    public static void SetHaltStateInternal(CPU.HaltState inState, bool notifyGDB)
+    {
+        CPU.SetHaltState(inState);
+        if (notifyGDB)
+        {
+            if (CPU.GetHaltState() == CPU.HaltState.RUNNING)
+            {
+                SendGDBResponse("S00");
+            }
+            else
+            {
+                SendGDBResponse("S05");
             }
         }
     }
@@ -820,20 +927,25 @@ public class GDBServer {
     /// </summary>
     /// <param name="data"></param>
     /// <returns></returns>
-    public static void Step( string data, bool use_emulation ) {
+    public static void Step(string data, bool use_emulation)
+    {
 
-        if ( data.Length > 1 ) {
-            Log.WriteLine( "Hrm?", LogType.Debug );
+        if (data.Length > 1)
+        {
+            Log.WriteLine("Hrm?", LogType.Debug);
         }
 
 
         // This isn't really fleshed out, disabled for now.
         // Attempt to emulate instructions internally rather than firing them on console
         // If there is something we can't handle, recurse with use_emulation = false
-        if ( use_emulation ) {
+        if (use_emulation)
+        {
             CPU.EmulateStep();
             // Notify GDB of "halt"?
-        } else {
+        }
+        else
+        {
             /*if ( data.Length == 9 ) {
                 // UNTESTED
                 // To-do: Test it.
@@ -845,10 +957,11 @@ public class GDBServer {
             }*/
             CPU.HardwareStep();
 
-            SendGDBResponse( "OK" );
+            SendGDBResponse("OK");
 
-            if ( TransferLogic.Cont( false ) ) {
-                SetHaltStateInternal( CPU.HaltState.RUNNING, false );
+            if (TransferLogic.Cont(false))
+            {
+                SetHaltStateInternal(CPU.HaltState.RUNNING, false);
             }
         }
     }
@@ -857,40 +970,46 @@ public class GDBServer {
     /// 
     /// </summary>
     /// <param name="data"></param>
-    private static void Unimplemented( string data ) {
-        SendGDBResponse( "" );
-        Log.WriteLine( "Got unimplemented gdb command " + data + ", reply empty", LogType.Debug );
+    private static void Unimplemented(string data)
+    {
+        SendGDBResponse("");
+        Log.WriteLine("Got unimplemented gdb command " + data + ", reply empty", LogType.Debug);
     }
 
     /// <summary>
     /// Respond to GDB Write Register 'P' packet
     /// </summary>
     /// <param name="data"></param>
-    private static void WriteRegister( string data ) {
+    private static void WriteRegister(string data)
+    {
 
-        if ( (data.Length != 12) || (data.Substring( 3, 1 ) != "=") ) {
-            SendGDBResponse( "E00" );
-        } else {
+        if ((data.Length != 12) || (data.Substring(3, 1) != "="))
+        {
+            SendGDBResponse("E00");
+        }
+        else
+        {
 
-            uint reg_num = uint.Parse( data.Substring( 1, 2 ), System.Globalization.NumberStyles.HexNumber );
-            uint reg_value = uint.Parse( data.Substring( 4, 8 ), System.Globalization.NumberStyles.HexNumber );
+            uint reg_num = uint.Parse(data.Substring(1, 2), System.Globalization.NumberStyles.HexNumber);
+            uint reg_value = uint.Parse(data.Substring(4, 8), System.Globalization.NumberStyles.HexNumber);
 
-            lock ( SerialTarget.serialLock ) {
+            lock (SerialTarget.serialLock)
+            {
 
                 bool wasRunning = CPU.GetHaltState() == CPU.HaltState.RUNNING;
 
-                if ( wasRunning )
-                    TransferLogic.Halt( false );
+                if (wasRunning)
+                    TransferLogic.Halt(false);
 
                 //GetRegs(); // Request registers from Unirom
-                CPU.SetOneRegisterBE( reg_num, reg_value ); // Set the register
+                CPU.SetOneRegisterBE(reg_num, reg_value); // Set the register
                 CPU.SetRegs(); // Send registers to Unirom
 
-                if ( wasRunning )
-                    TransferLogic.Cont( false );
+                if (wasRunning)
+                    TransferLogic.Cont(false);
 
             }
-            SendGDBResponse( "OK" );
+            SendGDBResponse("OK");
         }
     }
 
@@ -899,26 +1018,29 @@ public class GDBServer {
     /// Respond to GDB Write Registers 'G' packet
     /// </summary>
     /// <param name="data"></param>
-    private static void WriteRegisters( string data ) {
+    private static void WriteRegisters(string data)
+    {
         uint length = (uint)data.Length - 1;
 
-        lock ( SerialTarget.serialLock ) {
+        lock (SerialTarget.serialLock)
+        {
 
             bool wasRunning = CPU.GetHaltState() == CPU.HaltState.RUNNING;
 
-            if ( wasRunning )
-                TransferLogic.Halt( false );
+            if (wasRunning)
+                TransferLogic.Halt(false);
 
             //GetRegs();
-            for ( uint i = 0; i < length; i += 8 ) {
+            for (uint i = 0; i < length; i += 8)
+            {
                 uint reg_num = i / 8;
-                uint reg_value = uint.Parse( data.Substring( (int)i + 1, 8 ), System.Globalization.NumberStyles.HexNumber );
-                CPU.SetOneRegisterBE( reg_num, reg_value );
+                uint reg_value = uint.Parse(data.Substring((int)i + 1, 8), System.Globalization.NumberStyles.HexNumber);
+                CPU.SetOneRegisterBE(reg_num, reg_value);
             }
             CPU.SetRegs();
 
-            if ( wasRunning )
-                TransferLogic.Cont( false );
+            if (wasRunning)
+                TransferLogic.Cont(false);
 
         }
     }

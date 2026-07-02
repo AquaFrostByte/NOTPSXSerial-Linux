@@ -3,7 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-class PCDrv {
+class PCDrv
+{
 
     public static TargetDataPort serial => Program.activeSerial;
 
@@ -16,24 +17,31 @@ class PCDrv {
     /// Reads up to 255 chars or till it hits a null terminator
     /// </summary>
     /// <returns></returns>
-    private static string GetFilename() {
+    private static string GetFilename()
+    {
 
         string fileName = "";
 
-        while ( true ) {
+        while (true)
+        {
 
-            if ( serial.BytesToRead > 0 ) {
+            if (serial.BytesToRead > 0)
+            {
 
                 char inChar = (char)serial.ReadChar();
 
-                if ( inChar == 0 ) {
+                if (inChar == 0)
+                {
                     return fileName;
-                } else {
+                }
+                else
+                {
                     fileName += inChar;
                 }
 
-                if ( fileName.Length > 255 ) {
-                    Utils.Error( "Filename overflow!" );
+                if (fileName.Length > 255)
+                {
+                    Utils.Error("Filename overflow!");
                     return "";
                 }
 
@@ -46,7 +54,8 @@ class PCDrv {
     /// <summary>
     /// To keep track of the stuff we've opened, closed, etc
     /// </summary>
-    class PCFile {
+    class PCFile
+    {
 
         public FileStream fileStream;
         public string fileName;
@@ -56,7 +65,8 @@ class PCDrv {
         // Much cleaner handling this here than in the .NET FileStreams
         public PCFileMode fileMode = PCFileMode.READWRITE;
 
-        public override string ToString() {
+        public override string ToString()
+        {
             return $"PCFile: name={fileName}, handle={handle}, hasClosed={hasBeenClosed}, mode={fileMode}";
         }
 
@@ -68,10 +78,12 @@ class PCDrv {
     /// <summary>
     /// Dumps some info related to known/tracked files
     /// </summary>	
-    public static void DumpTrackedFiles() {
-        Log.WriteLine( "Tracked files: " );
-        for ( int i = 0; i < activeFiles.Count; i++ ) {
-            if ( activeFiles[ i ] != null ) Log.WriteLine( $"File {i} = {activeFiles[ i ]}" );
+    public static void DumpTrackedFiles()
+    {
+        Log.WriteLine("Tracked files: ");
+        for (int i = 0; i < activeFiles.Count; i++)
+        {
+            if (activeFiles[i] != null) Log.WriteLine($"File {i} = {activeFiles[i]}");
         }
     }
 
@@ -82,14 +94,17 @@ class PCDrv {
     /// <param name="inFile">the path</param>
     /// <returns>a <see cref="PCFile"/> reference</returns>
     // Leaving these plain C style (vs linq) for readability
-    private static PCFile GetOpenFile( string inFile ) {
-        for ( int i = 0; i < activeFiles.Count; i++ ) {
+    private static PCFile GetOpenFile(string inFile)
+    {
+        for (int i = 0; i < activeFiles.Count; i++)
+        {
 
             // not recycling handles
-            if ( activeFiles[ i ].hasBeenClosed ) continue;
+            if (activeFiles[i].hasBeenClosed) continue;
 
-            if ( activeFiles[ i ].fileName.ToLowerInvariant() == inFile.ToLowerInvariant() ) {
-                return activeFiles[ i ];
+            if (activeFiles[i].fileName.ToLowerInvariant() == inFile.ToLowerInvariant())
+            {
+                return activeFiles[i];
             }
         }
         return null;
@@ -101,14 +116,17 @@ class PCDrv {
     /// </summary>
     /// <param name="inHandle">a file opened via PCOpen/PCCreat</param>
     /// <returns>a <see cref="PCFile"/> reference</returns>
-    private static PCFile GetOpenFile( UInt32 inHandle ) {
-        for ( int i = 0; i < activeFiles.Count; i++ ) {
+    private static PCFile GetOpenFile(UInt32 inHandle)
+    {
+        for (int i = 0; i < activeFiles.Count; i++)
+        {
 
             // not recycling handles
-            if ( activeFiles[ i ].hasBeenClosed ) continue;
+            if (activeFiles[i].hasBeenClosed) continue;
 
-            if ( activeFiles[ i ].handle == inHandle ) {
-                return activeFiles[ i ];
+            if (activeFiles[i].handle == inHandle)
+            {
+                return activeFiles[i];
             }
 
         }
@@ -121,22 +139,25 @@ class PCDrv {
     /// </summary>
     /// <param name="inHandle"></param>
     /// <returns></returns>
-    private static bool ClosePCFile( UInt32 inHandle ) {
-        for ( int i = 0; i < activeFiles.Count; i++ ) {
+    private static bool ClosePCFile(UInt32 inHandle)
+    {
+        for (int i = 0; i < activeFiles.Count; i++)
+        {
 
             // not recycling handles
-            if ( activeFiles[ i ].hasBeenClosed ) continue;
+            if (activeFiles[i].hasBeenClosed) continue;
 
-            if ( activeFiles[ i ].handle == inHandle ) {
-                activeFiles[ i ].hasBeenClosed = true;
-                activeFiles[ i ].fileStream.Close();
-                activeFiles[ i ].fileStream.Dispose();
+            if (activeFiles[i].handle == inHandle)
+            {
+                activeFiles[i].hasBeenClosed = true;
+                activeFiles[i].fileStream.Close();
+                activeFiles[i].fileStream.Dispose();
                 return true;
             }
 
         }
 
-        Log.WriteLine( $"No active file with handle {inHandle} to close!" );
+        Log.WriteLine($"No active file with handle {inHandle} to close!");
         return false;
 
     }
@@ -147,20 +168,22 @@ class PCDrv {
     /// <param name="inFile">the file name</param>
     /// <param name="inHandle">the handle</param>
     /// <param name="inStream">the stream opened via PCCreate/PCOpen"/></param>
-    private static void TrackFile( string inFile, UInt32 inHandle, FileStream inStream, PCFileMode inMode ) {
+    private static void TrackFile(string inFile, UInt32 inHandle, FileStream inStream, PCFileMode inMode)
+    {
 
         // It's already tracked, open
-        if ( GetOpenFile( inFile ) != null ) return;
+        if (GetOpenFile(inFile) != null) return;
 
-        Log.WriteLine( $"Assigned file {inFile} with handle {inHandle}..." );
+        Log.WriteLine($"Assigned file {inFile} with handle {inHandle}...");
 
-        PCFile p = new PCFile() {
+        PCFile p = new PCFile()
+        {
             fileName = inFile,
             handle = inHandle,
             fileStream = inStream,
             fileMode = inMode
         };
-        activeFiles.Add( p );
+        activeFiles.Add(p);
 
     }
 
@@ -168,7 +191,8 @@ class PCDrv {
     /// Grab a sequential handle, 1-indexed
     /// </summary>
     /// <returns>the next free handle</returns>
-    private static UInt32 NextHandle() {
+    private static UInt32 NextHandle()
+    {
         return (UInt32)activeFiles.Count + 1;
     }
 
@@ -177,150 +201,175 @@ class PCDrv {
     /// The monitor recieved 0x00, 'p' ... 
     /// Read the command ID bytes following that and process them.
     /// </summary>
-    public static bool ReadCommand() {
+    public static bool ReadCommand()
+    {
 
-        Log.WriteLine( "Got PCDRV ..." );
+        Log.WriteLine("Got PCDRV ...");
 
         // Wait till we get the PCDrv function code
-        while ( serial.BytesToRead == 0 ) { }
+        while (serial.BytesToRead == 0) { }
         PCDrvCodes funcCode = (PCDrvCodes)TransferLogic.read32();
 
-        Log.WriteLine( "Got function code: " + funcCode );
+        Log.WriteLine("Got function code: " + funcCode);
 
         // TODO: split these off into discrete functions?
 
         // PCInit
-        if ( funcCode == PCDrvCodes.PCINIT_101 ) {
-            serial.Write( "OKAY" );
-            serial.Write( new byte[] { 0 }, 0, 1 );
+        if (funcCode == PCDrvCodes.PCINIT_101)
+        {
+            serial.Write("OKAY");
+            serial.Write(new byte[] { 0 }, 0, 1);
             return true;
         }
 
         // PCCreat
-        if ( funcCode == PCDrvCodes.PCCREAT_102 ) {
+        if (funcCode == PCDrvCodes.PCCREAT_102)
+        {
 
             // tell unirom to start with the filename, etc
-            serial.Write( "OKAY" );
+            serial.Write("OKAY");
 
             string fileName = GetFilename();
-            if ( fileName == "" ) {
+            if (fileName == "")
+            {
                 return false;
             }
             UInt32 parameters = TransferLogic.read32();
 
             bool isDir = ((parameters & 16) != 0);
 
-            Log.WriteLine( $"PCCreat( {fileName}, {parameters} )" );
+            Log.WriteLine($"PCCreat( {fileName}, {parameters} )");
 
-            PCFile pcFile = GetOpenFile( fileName );
+            PCFile pcFile = GetOpenFile(fileName);
 
-            if ( pcFile != null ) {
+            if (pcFile != null)
+            {
                 // We're already tracking this file, just return it's handle
-                Log.WriteLine( "File already open, handle=" + pcFile.handle );
-                serial.Write( "OKAY" );
-                serial.Write( BitConverter.GetBytes( pcFile.handle ), 0, 4 );
+                Log.WriteLine("File already open, handle=" + pcFile.handle);
+                serial.Write("OKAY");
+                serial.Write(BitConverter.GetBytes(pcFile.handle), 0, 4);
                 return true;
             }
 
             FileStream fStream;
-            try {
+            try
+            {
 
-                if ( isDir ) {
-                    throw new Exception( "Directories are not supported!" );
-                } else {
-                    if ( !File.Exists( fileName ) ) {
-                        FileStream tempStream = File.Create( fileName );
+                if (isDir)
+                {
+                    throw new Exception("Directories are not supported!");
+                }
+                else
+                {
+                    if (!File.Exists(fileName))
+                    {
+                        FileStream tempStream = File.Create(fileName);
                         tempStream.Flush();
                         tempStream.Close();
                         tempStream.Dispose();
-                    } else {
-                        Log.WriteLine( $"File {fileName} already exists, using that..." );
                     }
-                    fStream = new FileStream( fileName, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite );
+                    else
+                    {
+                        Log.WriteLine($"File {fileName} already exists, using that...");
+                    }
+                    fStream = new FileStream(fileName, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
                 }
 
                 // open it read/write until otherwise specified via PCOpen
                 UInt32 handle = NextHandle();
-                TrackFile( fileName, handle, fStream, PCFileMode.READWRITE );
+                TrackFile(fileName, handle, fStream, PCFileMode.READWRITE);
 
-                serial.Write( "OKAY" );
-                serial.Write( BitConverter.GetBytes( handle ), 0, 4 );
+                serial.Write("OKAY");
+                serial.Write(BitConverter.GetBytes(handle), 0, 4);
                 return true;
 
-            } catch ( Exception e ) {
-                Log.WriteLine( $"Error creating file '{fileName}', ex={e}" );
-                serial.Write( "NOPE" );
+            }
+            catch (Exception e)
+            {
+                Log.WriteLine($"Error creating file '{fileName}', ex={e}");
+                serial.Write("NOPE");
                 return false;
             }
 
         } // PCCREAT_102
 
         // PCOpen
-        if ( funcCode == PCDrvCodes.PCOPEN_103 ) {
+        if (funcCode == PCDrvCodes.PCOPEN_103)
+        {
 
-            serial.Write( "OKAY" );
+            serial.Write("OKAY");
 
             string fileName = GetFilename();
-            if ( fileName == "" ) {
+            if (fileName == "")
+            {
                 return false;
             }
 
             PCFileMode fileModeParams = (PCFileMode)TransferLogic.read32();
 
-            Log.WriteLine( $"PCOpen( {fileName}, {fileModeParams} )" );
+            Log.WriteLine($"PCOpen( {fileName}, {fileModeParams} )");
 
-            PCFile f = GetOpenFile( fileName );
+            PCFile f = GetOpenFile(fileName);
 
-            if ( f != null ) {
+            if (f != null)
+            {
 
                 // just return the handle for this file...
 
-                if ( f.fileMode != fileModeParams ) {
-                    Log.WriteLine( $"File {f.handle} already open, switching params to {fileModeParams}" );
+                if (f.fileMode != fileModeParams)
+                {
+                    Log.WriteLine($"File {f.handle} already open, switching params to {fileModeParams}");
                     f.fileMode = fileModeParams;
-                } else {
-                    Log.WriteLine( "File already open, handle=" + f.handle );
+                }
+                else
+                {
+                    Log.WriteLine("File already open, handle=" + f.handle);
                 }
 
-                serial.Write( "OKAY" );
-                serial.Write( BitConverter.GetBytes( f.handle ), 0, 4 );
+                serial.Write("OKAY");
+                serial.Write(BitConverter.GetBytes(f.handle), 0, 4);
                 return true;
 
             }
 
-            if ( !File.Exists( fileName ) ) {
-                Log.WriteLine( "File doesn't exist!" );
+            if (!File.Exists(fileName))
+            {
+                Log.WriteLine("File doesn't exist!");
                 goto nope;
             }
 
             FileStream fs = null;
-            try {
-                fs = File.Open( fileName, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite );
-            } catch ( Exception e ) {
-                Log.WriteLine( $"Error opening file '{fileName}', ex={e}" );
+            try
+            {
+                fs = File.Open(fileName, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+            }
+            catch (Exception e)
+            {
+                Log.WriteLine($"Error opening file '{fileName}', ex={e}");
                 goto nope;
             }
 
             UInt32 handle = NextHandle();
-            TrackFile( fileName, handle, fs, fileModeParams );
-            Log.WriteLine( "Returning file, handle=" + handle );
+            TrackFile(fileName, handle, fs, fileModeParams);
+            Log.WriteLine("Returning file, handle=" + handle);
 
-            serial.Write( "OKAY" );
-            serial.Write( BitConverter.GetBytes( handle ), 0, 4 );
+            serial.Write("OKAY");
+            serial.Write(BitConverter.GetBytes(handle), 0, 4);
             return true;
 
 
-            nope:;
-            Log.WriteLine( "Failed.." );
-            serial.Write( "NOPE" );
+        nope:;
+            Log.WriteLine("Failed..");
+            serial.Write("NOPE");
             return false;
 
         } // PCOPEN_103
 
         // PCClose
-        if ( funcCode == PCDrvCodes.PCCLOSE_104 ) {
+        if (funcCode == PCDrvCodes.PCCLOSE_104)
+        {
 
-            serial.Write( "OKAY" );
+            serial.Write("OKAY");
 
             // unirom sends extra params to save kernel
             // space by grouping similar commands together.
@@ -328,29 +377,35 @@ class PCDrv {
             UInt32 unused1 = TransferLogic.read32();
             UInt32 unused2 = TransferLogic.read32();
 
-            Log.WriteLine( $"PCClose( {handle} ) unusedParams: {unused1},{unused2}" );
+            Log.WriteLine($"PCClose( {handle} ) unusedParams: {unused1},{unused2}");
 
-            PCFile f = GetOpenFile( handle );
+            PCFile f = GetOpenFile(handle);
 
-            try {
+            try
+            {
 
-                if ( f == null ) {
-                    Log.WriteLine( "No such file... great success!" );
-                    serial.Write( "OKAY" ); // v0
-                    serial.Write( BitConverter.GetBytes( 0 ), 0, 4 );   // v1
+                if (f == null)
+                {
+                    Log.WriteLine("No such file... great success!");
+                    serial.Write("OKAY"); // v0
+                    serial.Write(BitConverter.GetBytes(0), 0, 4);   // v1
                     return true;
-                } else {
-                    Log.WriteLine( $"Closing file {f.fileName} with handle {f.handle}..." );
-                    serial.Write( "OKAY" ); // v0
-                    serial.Write( BitConverter.GetBytes( f.handle ), 0, 4 );   // v1 let the garbage collector deal with it
-                    ClosePCFile( f.handle );
+                }
+                else
+                {
+                    Log.WriteLine($"Closing file {f.fileName} with handle {f.handle}...");
+                    serial.Write("OKAY"); // v0
+                    serial.Write(BitConverter.GetBytes(f.handle), 0, 4);   // v1 let the garbage collector deal with it
+                    ClosePCFile(f.handle);
                     return true;
                 }
 
-            } catch ( Exception e ) {
-                Log.WriteLine( "Error closing file..." + e );
-                serial.Write( "NOPE" ); // v0
-                                        // don't need to send v1
+            }
+            catch (Exception e)
+            {
+                Log.WriteLine("Error closing file..." + e);
+                serial.Write("NOPE"); // v0
+                                      // don't need to send v1
                 return false;
             }
 
@@ -361,9 +416,10 @@ class PCDrv {
 
 
         // PCRead
-        if ( funcCode == PCDrvCodes.PCREAD_105 ) {
+        if (funcCode == PCDrvCodes.PCREAD_105)
+        {
 
-            serial.Write( "OKAY" );
+            serial.Write("OKAY");
 
             // unirom sends extra params to save kernel
             // space by grouping similar commands together,
@@ -381,52 +437,59 @@ class PCDrv {
 
             //Log.WriteLine( $"PCRead( {handle}, len={inLength}, dbg=0x{memaddr.ToString("X")} )" );
 
-            PCFile pcFile = GetOpenFile( handle );
+            PCFile pcFile = GetOpenFile(handle);
 
-            Log.WriteLine( $"PCRead( {handle}, len=0x{inLength.ToString( "X" )} ); MemAddr=0x{memaddr.ToString( "X" )}, File={pcFile}" );
+            Log.WriteLine($"PCRead( {handle}, len=0x{inLength.ToString("X")} ); MemAddr=0x{memaddr.ToString("X")}, File={pcFile}");
 
-            if ( pcFile == null ) {
-                Log.WriteLine( $"No file with handle 0x{handle.ToString( "X" )}, returning!" );
-                serial.Write( "NOPE" ); // v0
-                                        // don't need to send v1
+            if (pcFile == null)
+            {
+                Log.WriteLine($"No file with handle 0x{handle.ToString("X")}, returning!");
+                serial.Write("NOPE"); // v0
+                                      // don't need to send v1
                 return false;
-            } else {
-                Log.WriteLine( "Reading file " + pcFile.fileName );
+            }
+            else
+            {
+                Log.WriteLine("Reading file " + pcFile.fileName);
             }
 
             long streamLength = 0;
 
-            try {
+            try
+            {
 
                 FileStream fs = pcFile.fileStream;
 
                 streamLength = fs.Length;
 
-                byte[] bytes = new byte[ inLength ];
-                int bytesRead = fs.Read( bytes, 0, inLength );
+                byte[] bytes = new byte[inLength];
+                int bytesRead = fs.Read(bytes, 0, inLength);
 
 
-                if ( bytesRead <= 0 ) {
+                if (bytesRead <= 0)
+                {
                     //throw new Exception( "Read 0 bytes from the file.." );
-                    Log.WriteLine( "Warning - no bytes were read from the file - returning zeros..." );
+                    Log.WriteLine("Warning - no bytes were read from the file - returning zeros...");
                 }
 
                 // if we returned fewer bytes than requested, no biggie, the byte array is already set
 
-                serial.Write( "OKAY" ); // v0
-                serial.Write( BitConverter.GetBytes( bytes.Length ), 0, 4 ); // v1
+                serial.Write("OKAY"); // v0
+                serial.Write(BitConverter.GetBytes(bytes.Length), 0, 4); // v1
 
                 // Then
-                UInt32 check = TransferLogic.CalculateChecksum( bytes, false );
-                serial.Write( BitConverter.GetBytes( check ), 0, 4 );
-                TransferLogic.WriteBytes( bytes, false, true );
+                UInt32 check = TransferLogic.CalculateChecksum(bytes, false);
+                serial.Write(BitConverter.GetBytes(check), 0, 4);
+                TransferLogic.WriteBytes(bytes, false, true);
 
                 // again the weird order reflects a desire to save space within the psx kernel
                 // and reuse some functions
 
-            } catch ( Exception e ) {
-                Log.WriteLine( $"Error reading file {pcFile.fileName} at pos={pcFile.fileStream.Position}, streamLength={streamLength} e={e}" );
-                serial.Write( "NOPE" );
+            }
+            catch (Exception e)
+            {
+                Log.WriteLine($"Error reading file {pcFile.fileName} at pos={pcFile.fileStream.Position}, streamLength={streamLength} e={e}");
+                serial.Write("NOPE");
                 return false;
             }
 
@@ -434,9 +497,10 @@ class PCDrv {
         } // PCREAD_105
 
         // PCWrite
-        if ( funcCode == PCDrvCodes.PCWRITE_106 ) {
+        if (funcCode == PCDrvCodes.PCWRITE_106)
+        {
 
-            serial.Write( "OKAY" );
+            serial.Write("OKAY");
 
             // PCWrite() takes (handle, buff*, len )
             // but interally passes it to _SN_Write as
@@ -448,49 +512,55 @@ class PCDrv {
             int inLength = (int)TransferLogic.read32();
             UInt32 memaddr = TransferLogic.read32();        // not used, debugging only
 
-            PCFile pcFile = GetOpenFile( handle );
+            PCFile pcFile = GetOpenFile(handle);
 
-            if ( pcFile == null ) {
-                Log.WriteLine( $"No file with handle 0x{handle.ToString( "X" )}, returning!" );
-                serial.Write( "NOPE" ); // v0
-                                        // don't need to send v1
+            if (pcFile == null)
+            {
+                Log.WriteLine($"No file with handle 0x{handle.ToString("X")}, returning!");
+                serial.Write("NOPE"); // v0
+                                      // don't need to send v1
                 return false;
             }
 
-            Log.WriteLine( $"PCWrite( {handle}, len={inLength} ); fileName={pcFile.fileName} SourceAddr={memaddr.ToString( "X" )}, File={pcFile}" );
+            Log.WriteLine($"PCWrite( {handle}, len={inLength} ); fileName={pcFile.fileName} SourceAddr={memaddr.ToString("X")}, File={pcFile}");
 
-            if ( pcFile.fileMode == PCFileMode.READONLY ) {
-                Log.WriteLine( "Error: File is readonly!" );
-                serial.Write( "NOPE" );
+            if (pcFile.fileMode == PCFileMode.READONLY)
+            {
+                Log.WriteLine("Error: File is readonly!");
+                serial.Write("NOPE");
                 return false;
             }
-            serial.Write( "OKAY" );
+            serial.Write("OKAY");
 
-            try {
+            try
+            {
 
                 FileStream fs = pcFile.fileStream;
 
-                byte[] bytes = new byte[ inLength ];
-                bool didRead = TransferLogic.ReadBytes_Raw( (UInt32)inLength, bytes );
+                byte[] bytes = new byte[inLength];
+                bool didRead = TransferLogic.ReadBytes_Raw((UInt32)inLength, bytes);
 
-                if ( !didRead ) {
-                    throw new Exception( "there was an error reading the stream from the psx!" );
+                if (!didRead)
+                {
+                    throw new Exception("there was an error reading the stream from the psx!");
                 }
 
-                Log.WriteLine( $"Read {inLength} bytes, flushing to {pcFile.fileName}..." );
+                Log.WriteLine($"Read {inLength} bytes, flushing to {pcFile.fileName}...");
 
-                fs.Write( bytes, 0, inLength );
-                fs.Flush( true );
+                fs.Write(bytes, 0, inLength);
+                fs.Flush(true);
 
-                serial.Write( "OKAY" ); // v0
-                serial.Write( BitConverter.GetBytes( bytes.Length ), 0, 4 ); // v1
+                serial.Write("OKAY"); // v0
+                serial.Write(BitConverter.GetBytes(bytes.Length), 0, 4); // v1
 
                 // again the weird order reflects a desire to save space within the psx kernel
                 // and reuse some functions
 
-            } catch ( Exception e ) {
-                Log.WriteLine( $"Error writing file {pcFile.fileName}, streamLength={inLength} e={e}" );
-                serial.Write( "NOPE" );
+            }
+            catch (Exception e)
+            {
+                Log.WriteLine($"Error writing file {pcFile.fileName}, streamLength={inLength} e={e}");
+                serial.Write("NOPE");
                 return false;
             }
 
@@ -498,40 +568,45 @@ class PCDrv {
 
         } //PCWRITE 106
 
-        if ( funcCode == PCDrvCodes.PCSEEK_107 ) {
+        if (funcCode == PCDrvCodes.PCSEEK_107)
+        {
 
-            serial.Write( "OKAY" );
+            serial.Write("OKAY");
 
             UInt32 handle = TransferLogic.read32();
             int seekPos = (int)TransferLogic.read32();
             SeekOrigin seekOrigin = (SeekOrigin)TransferLogic.read32();
 
-            PCFile pcFile = GetOpenFile( handle );
+            PCFile pcFile = GetOpenFile(handle);
 
             string fileName = pcFile != null ? pcFile.fileName : "";
-            Log.WriteLine( $"PCSeek file {handle} to {seekPos}, type={seekOrigin}, fileName={fileName}" );
+            Log.WriteLine($"PCSeek file {handle} to {seekPos}, type={seekOrigin}, fileName={fileName}");
 
-            if ( pcFile == null ) {
-                Log.WriteLine( "Error: There is no file with handle 0x" + handle.ToString( "X" ) );
-                serial.Write( "NOPE" );
+            if (pcFile == null)
+            {
+                Log.WriteLine("Error: There is no file with handle 0x" + handle.ToString("X"));
+                serial.Write("NOPE");
                 return false;
             }
 
             // Let's actually open the file and seek it to see if we bump into any issues
-            try {
+            try
+            {
 
                 FileStream fs = pcFile.fileStream;
                 //fs.Seek( pcFile.filePointer, pcFile.seekMode );
-                fs.Seek( seekPos, seekOrigin );
+                fs.Seek(seekPos, seekOrigin);
 
-                Log.WriteLine( "Seeked position " + fs.Position );
+                Log.WriteLine("Seeked position " + fs.Position);
 
-                serial.Write( "OKAY" );
-                serial.Write( BitConverter.GetBytes( fs.Position ), 0, 4 );
+                serial.Write("OKAY");
+                serial.Write(BitConverter.GetBytes(fs.Position), 0, 4);
 
-            } catch ( System.Exception e ) {
-                Log.WriteLine( $"Exception when seeking file {handle}, e={e}" );
-                serial.Write( "NOPE" );
+            }
+            catch (System.Exception e)
+            {
+                Log.WriteLine($"Exception when seeking file {handle}, e={e}");
+                serial.Write("NOPE");
                 return false;
             }
 

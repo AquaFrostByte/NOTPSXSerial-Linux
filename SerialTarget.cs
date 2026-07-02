@@ -4,7 +4,8 @@
 
 using System.IO.Ports;
 
-public class SerialTarget : TargetDataPort {
+public class SerialTarget : TargetDataPort
+{
     private static SerialPort properSerial;
 
     // barrier to prevent the monitor going nuts and 
@@ -14,39 +15,47 @@ public class SerialTarget : TargetDataPort {
     protected SIOSpeed connectionType;
 
     // TODO: merge the connection types?
-    public SerialTarget( string portName, SIOSpeed connectionType, int baudRate, Parity parity, int dataBits, StopBits stopBits )
-        : base( portName, connectionType, baudRate, parity, dataBits, stopBits ) {
-        properSerial = new SerialPort( portName, baudRate, parity, dataBits, stopBits );
+    public SerialTarget(string portName, SIOSpeed connectionType, int baudRate, Parity parity, int dataBits, StopBits stopBits)
+        : base(portName, connectionType, baudRate, parity, dataBits, stopBits)
+    {
+        properSerial = new SerialPort(portName, baudRate, parity, dataBits, stopBits);
         this.connectionType = connectionType;
     }
 
-    public override int BytesToRead {
+    public override int BytesToRead
+    {
         get { return properSerial.BytesToRead; }
     }
 
-    public override int BytesToWrite {
+    public override int BytesToWrite
+    {
         get { return properSerial.BytesToWrite; }
     }
 
-    public override Handshake Handshake {
+    public override Handshake Handshake
+    {
         get { return properSerial.Handshake; }
         set { properSerial.Handshake = value; }
     }
 
-    public override bool DtrEnable {
+    public override bool DtrEnable
+    {
         get { return properSerial.DtrEnable; }
         set { properSerial.DtrEnable = value; }
     }
-    public override bool RtsEnable {
+    public override bool RtsEnable
+    {
         get { return properSerial.RtsEnable; }
         set { properSerial.RtsEnable = value; }
     }
 
-    public override int ReadTimeout {
+    public override int ReadTimeout
+    {
         get { return properSerial.ReadTimeout; }
         set { properSerial.ReadTimeout = value; }
     }
-    public override int WriteTimeout {
+    public override int WriteTimeout
+    {
         get { return properSerial.WriteTimeout; }
         set { properSerial.WriteTimeout = value; }
     }
@@ -61,9 +70,9 @@ public class SerialTarget : TargetDataPort {
 
     public override int ReadChar() { return properSerial.ReadChar(); }
 
-    public override void Write( string text ) { properSerial.Write( text ); }
+    public override void Write(string text) { properSerial.Write(text); }
 
-    public override void Write( char[] buffer, int offset, int count ) { properSerial.Write( buffer, offset, count ); }
+    public override void Write(char[] buffer, int offset, int count) { properSerial.Write(buffer, offset, count); }
 
-    public override void Write( byte[] buffer, int offset, int count ) { properSerial.Write( buffer, offset, count ); }
+    public override void Write(byte[] buffer, int offset, int count) { properSerial.Write(buffer, offset, count); }
 }

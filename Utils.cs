@@ -6,24 +6,26 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 
-public class Utils {
+public class Utils
+{
 
     /// <summary>
     /// Grabs a 32 bit hex value from standard input
     /// </summary>		
-    public static UInt32 ParseHexa( CommandMode inCommand, string inString ) {
+    public static UInt32 ParseHexa(CommandMode inCommand, string inString)
+    {
 
         string iLower = inString.ToLowerInvariant();
-        iLower = iLower.Replace( inCommand.command().ToLowerInvariant(), "" );
+        iLower = iLower.Replace(inCommand.command().ToLowerInvariant(), "");
 
 #if DebugArgs
         Log.WriteLine( "Parsing hexa " + inString, LogType.Debug );
 #endif
 
         // Whatever's left should be the address
-        UInt32 outAddr = (UInt32)Convert.ToInt32( iLower, 16 );
+        UInt32 outAddr = (UInt32)Convert.ToInt32(iLower, 16);
 
-        Log.Write( " - Parsed hexa: 0x" + outAddr.ToString( "X8" ) + "\n", LogType.Debug );
+        Log.Write(" - Parsed hexa: 0x" + outAddr.ToString("X8") + "\n", LogType.Debug);
 
         return outAddr;
 
@@ -33,14 +35,15 @@ public class Utils {
     /// Red console text + returns false; a standard error response.
     /// </summary>	
     /// <returns>returns false so you can do return Error("blah");</returns>
-    public static bool Error( string inString, bool printHeader = true ) {
+    public static bool Error(string inString, bool printHeader = true)
+    {
 
-        if ( printHeader )
-            Program.PrintUsage( false );
+        if (printHeader)
+            Program.PrintUsage(false);
 
         Console.ForegroundColor = ConsoleColor.Red;
-        Console.Write( "\n\n" );
-        Console.Write( "ERROR! " + inString + " \n \n " );
+        Console.Write("\n\n");
+        Console.Write("ERROR! " + inString + " \n \n ");
 
         // Leaves the user with a green console.
         // Because we can. Shh, don't tell them till they get it right.
@@ -57,9 +60,11 @@ public class Utils {
     /// Windows: sets the default console colour
     /// Mac: the terminal might be white, so cache whatever's already there
     /// </summary>    
-    public static void SetDefaultColour() {
+    public static void SetDefaultColour()
+    {
 
-        if ( !hasCachedDefaultConsoleColour ) {
+        if (!hasCachedDefaultConsoleColour)
+        {
             hasCachedDefaultConsoleColour = true;
             originalColour = Console.ForegroundColor;
         }
@@ -68,12 +73,15 @@ public class Utils {
 
     }
 
-    public static TimeSpan GetSpan() {
-        return (DateTime.UtcNow - new DateTime( 1970, 1, 1 )); // shortest way to represent the epoch?
+    public static TimeSpan GetSpan()
+    {
+        return (DateTime.UtcNow - new DateTime(1970, 1, 1)); // shortest way to represent the epoch?
     }
 
-    public static PlatformID realPlatform {
-        get {
+    public static PlatformID realPlatform
+    {
+        get
+        {
 
             PlatformID deviceID = Environment.OSVersion.Platform;
 
@@ -81,7 +89,7 @@ public class Utils {
             // Mono always returns Unix (even for version numbers) when running on OSX
             // even though the correct enum exists.
 
-            if ( Directory.Exists( "/Applications" ) & Directory.Exists( "/Volumes" ) )
+            if (Directory.Exists("/Applications") & Directory.Exists("/Volumes"))
                 deviceID = PlatformID.MacOSX;
 
             return deviceID;
@@ -89,10 +97,13 @@ public class Utils {
         }
     }
 
-    public static bool inWindowsPlatform {
-        get {
+    public static bool inWindowsPlatform
+    {
+        get
+        {
             PlatformID plat = realPlatform;
-            if ( plat == PlatformID.MacOSX || plat == PlatformID.Unix || plat == (PlatformID)128 ) {
+            if (plat == PlatformID.MacOSX || plat == PlatformID.Unix || plat == (PlatformID)128)
+            {
                 return false;
             }
             // Missing anything? Not sure what to do for xbox, lol
@@ -102,17 +113,18 @@ public class Utils {
 
     #region virtual processing
 
-    [DllImport( "kernel32.dll", SetLastError = true )]
-    private static extern bool SetConsoleMode( IntPtr hConsoleHandle, uint dwMode );
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool SetConsoleMode(IntPtr hConsoleHandle, uint dwMode);
 
-    [DllImport( "kernel32.dll", SetLastError = true )]
-    static extern bool GetConsoleMode( IntPtr hConsoleHandle, out uint lpMode );
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool GetConsoleMode(IntPtr hConsoleHandle, out uint lpMode);
 
-    [DllImport( "kernel32.dll", SetLastError = true )]
-    static extern IntPtr GetStdHandle( int nStdHandle );
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern IntPtr GetStdHandle(int nStdHandle);
 
     [Flags]
-    private enum ConsoleOutputModes : uint {
+    private enum ConsoleOutputModes : uint
+    {
         ENABLE_PROCESSED_OUTPUT = 0x0001,
         ENABLE_WRAP_AT_EOL_OUTPUT = 0x0002,
         ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004,
@@ -125,27 +137,30 @@ public class Utils {
     private const int STD_ERROR_HANDLE = -12;
     private const int INVALID_HANDLE_VALUE = -1;
 
-    public static void ApplyConsoleMode() {
+    public static void ApplyConsoleMode()
+    {
 
-        if ( !inWindowsPlatform ) return;
+        if (!inWindowsPlatform) return;
 
-        IntPtr consoleHandle = GetStdHandle( STD_OUTPUT_HANDLE );
-        if ( consoleHandle.ToInt32() == -INVALID_HANDLE_VALUE ) {
-            Log.WriteLine( "Error: invalid stdout handle value", LogType.Error );
+        IntPtr consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+        if (consoleHandle.ToInt32() == -INVALID_HANDLE_VALUE)
+        {
+            Log.WriteLine("Error: invalid stdout handle value", LogType.Error);
             return;
         }
 
         UInt32 mode = 0;
-        if ( !GetConsoleMode( consoleHandle, out mode ) ) {
-            Log.WriteLine( "Error: couldn't read console mode...", LogType.Error );
+        if (!GetConsoleMode(consoleHandle, out mode))
+        {
+            Log.WriteLine("Error: couldn't read console mode...", LogType.Error);
             return;
         }
 
         mode |= (UInt32)ConsoleOutputModes.ENABLE_VIRTUAL_TERMINAL_PROCESSING;
 
-        SetConsoleMode( consoleHandle, mode );
+        SetConsoleMode(consoleHandle, mode);
 
-        Log.WriteLine( $"Applied console mode: 0x{mode.ToString( "X" )}", LogType.Debug );
+        Log.WriteLine($"Applied console mode: 0x{mode.ToString("X")}", LogType.Debug);
 
     }
 
