@@ -156,21 +156,21 @@ public enum CommandMode
     [Challenge("SBIN")]
     [Response("OKAY")]
     [NeedsAddress]
-    [NeedsValue]
+    [NeedsHexValue]
     POKE8,
 
     [Command("/poke16")]
     [Challenge("SBIN")]
     [Response("OKAY")]
     [NeedsAddress]
-    [NeedsValue]
+    [NeedsHexValue]
     POKE16,
 
     [Command("/poke32")]
     [Challenge("SBIN")]
     [Response("OKAY")]
     [NeedsAddress]
-    [NeedsValue]
+    [NeedsHexValue]
     POKE32,
 
     // Peek
@@ -241,7 +241,7 @@ public enum CommandMode
 
     [Command("/setreg")]
     [NeedsRegister]
-    [NeedsValue]        // abused as a 32bit hexa value
+    [NeedsHexValue]        // abused as a 32bit hexa value
     SETREG,
 
     // Debug hooks
@@ -286,7 +286,7 @@ public enum CommandMode
     MCUP,
 
     [Command("/wipemem")]
-    [NeedsValue]
+    [NeedsHexValue]
     [NeedsAddress]
     WIPEMEM,
 
@@ -832,7 +832,7 @@ internal partial class Program
                     }
 
                     // Do we need a value? 1 - 4 bytes
-                    if (argCommand.hasAttribute<NeedsValueAttribute>())
+                    if (argCommand.hasAttribute<NeedsHexValueAttribute>())
                     {
 
 #if DebugArgs
@@ -1034,7 +1034,7 @@ internal partial class Program
         if (!argCommand.hasAttribute<NeedsRegisterAttribute>()) satisfiedRegisterRequirements = true;
         if (!argCommand.hasAttribute<NeedsAddressAttribute>()) satisfiedAddressRequirements = true;
         if (!argCommand.hasAttribute<NeedsSizeAttribute>()) satisfiedSizeRequirements = true;
-        if (!argCommand.hasAttribute<NeedsValueAttribute>()) satisfiedValueRequirements = true;
+        if (!argCommand.hasAttribute<NeedsHexValueAttribute>()) satisfiedValueRequirements = true;
         if (!argCommand.hasAttribute<NeedsCardNumberAttribute>()) satisfiedCardRequirement = true;
         if (!argCommand.hasAttribute<NeedsInputFileAttribute>()) satisfiedInputFileRequirements = true;
         if (!argCommand.hasAttribute<NeedsOutputFileAttribute>()) satisfiedOutputFileRequirements = true;
@@ -1704,7 +1704,7 @@ public class NeedsOutputFileAttribute : System.Attribute { public bool NeedsOutp
 public class NeedsAddressAttribute : System.Attribute { public bool NeedsAddress() { return true; } }
 public class NeedsSizeAttribute : System.Attribute { public bool NeedsSize() { return true; } }
 public class NeedsRegisterAttribute : System.Attribute { public bool NeedsRegister() { return true; } }
-public class NeedsValueAttribute : System.Attribute { public bool NeedsValue() { return true; } }
+public class NeedsHexValueAttribute : System.Attribute { public bool NeedsHexValue() { return true; } }
 public class NeedsCardNumberAttribute : System.Attribute { public bool NeedsCardNumber() { return true; } }
 public class NeedsPortAttribute : System.Attribute { public bool NeedsPort() { return true; } }
 public class NeedsIPAttribute : System.Attribute { public bool NeedsIP() { return true; } }
