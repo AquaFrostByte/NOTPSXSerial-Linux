@@ -13,10 +13,11 @@ public static class GlobalState
 
     // Shared args
     public static string destDeviceOrIP = "";   // E.g. COM8, /dev/tty.SLAB_USBtoUART, 127.0.0.1, etc    
-    public static UInt32 destTCPPort = 0;      // the port we'll connect to the device/emu on
+    public static UInt32 destTCPPort = 0;       // the port we'll connect to the device/emu on
 
     public static Command mainCommand = Command.NOT_SET;
 
+    // Generic reusable args.
     public static UInt32 argAddr;
     public static UInt32 argSize;
     public static UInt32 argValue;
@@ -28,7 +29,7 @@ public static class GlobalState
     public static UInt32 argListenPort = 0;   // the listen port we'll use for bridge mode
 
     public static string argFileName;         // input or output file
-    public static byte[] argFileRawBytes;              // auto-read file contents for input files
+    public static byte[] argFileRawBytes;     // auto-read file contents for input files
 
     // No primary Command, just change speed, open some ports, and monitor
     public static bool allArgsAreSecondary = false;
@@ -70,7 +71,8 @@ public static class GlobalState
 public static class ArgParser
 {
 
-    // Lil' queue simplify parsing different arg types
+    // Lil' queue to simplify parsing different arg types
+    // Pop from index 0, or rase an exception on unknown switches/commands
     public class ParserState
     {
 
@@ -114,8 +116,7 @@ public static class ArgParser
     /// - Grab address values, filename etc		
     /// </summary>
     /// <param name="inArgs">Command line args</param>
-    /// <returns>Are there any unprocessed args?</returns>
-
+    /// <returns>True on success</returns>
     public static bool VerifyArgs(string[] inArgs)
     {
 
