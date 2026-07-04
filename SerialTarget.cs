@@ -2,6 +2,7 @@
 // For connections through a local device (COM14, /dev/tty.SLAB_USBtoUART, etc)
 //
 
+using System;
 using System.IO.Ports;
 
 public class SerialTarget : TargetDataPort
@@ -12,14 +13,18 @@ public class SerialTarget : TargetDataPort
     // eating our serial data when we're trying to do
     // comms on another thread, initiated by socket callbacks
     public static object serialLock = new object();
-    protected SIOSpeed connectionType;
+    protected SIOBaud connectionType;
 
-    // TODO: merge the connection types?
-    public SerialTarget(string portName, SIOSpeed connectionType, int baudRate, Parity parity, int dataBits, StopBits stopBits)
-        : base(portName, connectionType, baudRate, parity, dataBits, stopBits)
+    public SerialTarget(string portName, UInt32 baudRate, PortConfig inConfig)
+        : base(inConfig)
     {
-        properSerial = new SerialPort(portName, baudRate, parity, dataBits, stopBits);
-        this.connectionType = connectionType;
+        properSerial = new SerialPort(portName, (int)baudRate, config.parity, config.dataBits, config.stopBits);
+
+        // Required for e.g. SharkLink & Yaroze cable compat. Doesn't interfere with the 3-wire setups
+        properSerial.Handshake = config.handshake;
+        properSerial.DtrEnable = config.dtrEnable;
+        properSerial.RtsEnable = config.rtsEnable;
+
     }
 
     public override int BytesToRead
@@ -32,23 +37,7 @@ public class SerialTarget : TargetDataPort
         get { return properSerial.BytesToWrite; }
     }
 
-    public override Handshake Handshake
-    {
-        get { return properSerial.Handshake; }
-        set { properSerial.Handshake = value; }
-    }
-
-    public override bool DtrEnable
-    {
-        get { return properSerial.DtrEnable; }
-        set { properSerial.DtrEnable = value; }
-    }
-    public override bool RtsEnable
-    {
-        get { return properSerial.RtsEnable; }
-        set { properSerial.RtsEnable = value; }
-    }
-
+    // not implemented
     public override int ReadTimeout
     {
         get { return properSerial.ReadTimeout; }
@@ -59,8 +48,6 @@ public class SerialTarget : TargetDataPort
         get { return properSerial.WriteTimeout; }
         set { properSerial.WriteTimeout = value; }
     }
-
-    public override bool SkipAcks => connectionType == SIOSpeed.FTDI;
 
     public override void Open() { properSerial.Open(); }
 

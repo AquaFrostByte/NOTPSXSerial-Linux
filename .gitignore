@@ -27,6 +27,8 @@ bin
 obj
 *.pdb
 
+*.csproj.user
+
 oldnops.exe
 testdump.cmd
 testexe.cmd

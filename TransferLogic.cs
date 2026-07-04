@@ -37,6 +37,75 @@ public class TransferLogic
 
     }
 
+    // Read any incoming bytes, append to string, and return 
+    // (at max) a 4 char string
+    public static string ReadString(string prevVal)
+    {
+
+        string replyString = prevVal;
+
+        if (activeSerial.BytesToRead != 0)
+        {
+            replyString += (char)activeSerial.ReadByte();
+
+            if (replyString.Length > 4)
+                replyString = replyString.Remove(0, 1);
+
+        }
+
+        return replyString;
+    }
+
+    public static bool SetBaud(UInt32 inBaud)
+    {
+
+        Log.WriteLine($"Negotiating baud {inBaud} with PSX");
+        Log.WriteLine($"Note: this requires Unirom 8.0.M or greater.");
+
+        // Baud Please
+        if (!ChallengeResponse("BAUD", "BPLS"))
+        {
+            return false;
+        }
+
+        // Baud Accepted
+        Log.WriteLine("Waiting on \"BACP\" response from PSX");
+
+        string reply = "";
+        while (true)
+        {
+
+            Thread.Sleep(50);
+
+            activeSerial.Write(BitConverter.GetBytes(inBaud), 0, 4);
+
+            reply = ReadString(reply);
+
+            if (reply == "BACP")
+            {
+                Log.WriteLine($"PSX accepted baud rate {inBaud}");
+                return true;
+            }
+
+            if (reply == "NOPE")
+            {
+                break;
+            }
+
+        }
+
+        // Clear any noise stuck on the serial line
+        int bytesRead = 0;
+        while (activeSerial.BytesToRead > 0 && bytesRead < 1000)
+        {
+            activeSerial.ReadByte();
+        }
+
+        Log.WriteLine($"PSX did not accept baud rate: {inBaud}/{reply}");
+        return false;
+
+    }
+
     /// <summary>
     /// Upload bytes to the specified address
     /// does verify contents
@@ -45,7 +114,7 @@ public class TransferLogic
     public static bool Command_SendBin(UInt32 inAddr, byte[] inBytes)
     {
 
-        if (!ChallengeResponse(CommandMode.SEND_BIN))
+        if (!ChallengeResponse(Command.SEND_BIN))
             return false;
 
         UInt32 checkSum = CalculateChecksum(inBytes);
@@ -90,7 +159,7 @@ public class TransferLogic
 
         }
 
-        if (!ChallengeResponse(CommandMode.SEND_ROM))
+        if (!ChallengeResponse(Command.SEND_ROM))
             return false;
 
         UInt32 checkSum = CalculateChecksum(inBytes);
@@ -419,7 +488,7 @@ public class TransferLogic
         }
 
 
-        if (!ChallengeResponse(CommandMode.SEND_EXE))
+        if (!ChallengeResponse(Command.SEND_EXE))
             return false;
 
         UInt32 checkSum = CalculateChecksum(inBytes, true);
@@ -454,7 +523,7 @@ public class TransferLogic
     public static bool Command_JumpAddr(UInt32 inAddr)
     {
 
-        if (!ChallengeResponse(CommandMode.JUMP_JMP))
+        if (!ChallengeResponse(Command.JUMP_JMP))
             return false;
 
         activeSerial.Write(BitConverter.GetBytes(inAddr), 0, 4);
@@ -471,7 +540,7 @@ public class TransferLogic
     public static bool Command_CallAddr(UInt32 inAddr)
     {
 
-        if (!ChallengeResponse(CommandMode.JUMP_CALL))
+        if (!ChallengeResponse(Command.JUMP_CALL))
             return false;
 
         activeSerial.Write(BitConverter.GetBytes(inAddr), 0, 4);
@@ -492,7 +561,7 @@ public class TransferLogic
     public static bool Command_MemcardUpload(UInt32 inCard, byte[] inFile)
     {
 
-        if (!TransferLogic.ChallengeResponse(CommandMode.MCUP))
+        if (!TransferLogic.ChallengeResponse(Command.MCUP))
         {
             return Error("No response from Unirom. Are you using 8.0.E or higher?");
         }
@@ -525,7 +594,7 @@ public class TransferLogic
     public static bool Command_MemcardDownload(UInt32 inCard, string fileName)
     {
 
-        if (!TransferLogic.ChallengeResponse(CommandMode.MCDOWN))
+        if (!TransferLogic.ChallengeResponse(Command.MCDOWN))
         {
             return Error("No response from Unirom. Are you using 8.0.E or higher?");
         }
@@ -689,7 +758,7 @@ public class TransferLogic
 
     public static bool Command_SetBreakOnExec(UInt32 inAddr)
     {
-        if (ChallengeResponse(CommandMode.HOOKEXEC))
+        if (ChallengeResponse(Command.HOOKEXEC))
         {
             activeSerial.Write(BitConverter.GetBytes(inAddr), 0, 4);
             return true;
@@ -854,7 +923,7 @@ public class TransferLogic
 
         lock (SerialTarget.serialLock)
         {
-            bool rVal = ChallengeResponse(CommandMode.HALT, timeoutMillis);
+            bool rVal = ChallengeResponse(Command.HALT, timeoutMillis);
             if (rVal && notifyGDB)
             {
                 GDBServer.SetHaltStateInternal(CPU.HaltState.HALT, notifyGDB);
@@ -872,7 +941,7 @@ public class TransferLogic
 
         lock (SerialTarget.serialLock)
         {
-            bool rVal = ChallengeResponse(CommandMode.CONT, timeoutMillis);
+            bool rVal = ChallengeResponse(Command.CONT, timeoutMillis);
             if (rVal && notifyGDB)
             {
                 GDBServer.SetHaltStateInternal(CPU.HaltState.RUNNING, notifyGDB);
@@ -886,9 +955,9 @@ public class TransferLogic
     /// Deceptively small function, but one of the most important
     /// This is the one that sends e.g. "/poke" and  checks that Unirom is paying attention
     /// </summary>	
-    public static bool ChallengeResponse(CommandMode inMode, int timeoutMillis = 0)
+    public static bool ChallengeResponse(Command inMode, int timeoutMillis = 0)
     {
-        return ChallengeResponse(inMode.challenge(), inMode.response(), timeoutMillis);
+        return ChallengeResponse(inMode.Challenge(), inMode.Response(), timeoutMillis);
     }
 
     public static bool ChallengeResponse(string inChallenge, string expectedResponse, int timeoutMillis = 0)
@@ -963,7 +1032,7 @@ public class TransferLogic
 
             SetDefaultColour();
 
-            bool useCorrective = (Program.protocolVersion >= 2 || forceProtocolV3) && !activeSerial.SkipAcks;
+            bool useCorrective = (Program.protocolVersion >= 2 || forceProtocolV3) && !activeSerial.config.skipAcks;
             if (useCorrective)
             {
 
@@ -1056,7 +1125,7 @@ public class TransferLogic
     public static bool ReadBytes(UInt32 inAddr, UInt32 inSize, byte[] inBytes)
     {
 
-        if (!ChallengeResponse(CommandMode.DUMP))
+        if (!ChallengeResponse(Command.DUMP))
         {
             return false;
         }
@@ -1219,13 +1288,13 @@ public class TransferLogic
     /// The CPU supports 1 hook address (1-3 types on it)
     /// The protocol supports 1 address/type combo
     /// </summary>
-    public static bool HookAddr(CommandMode inMode, UInt32 inAddr)
+    public static bool HookAddr(Command inMode, UInt32 inAddr)
     {
 
         if (
-            inMode == CommandMode.HOOKREAD
-            || inMode == CommandMode.HOOKWRITE
-            || inMode == CommandMode.HOOKEXEC
+            inMode == Command.HOOKREAD
+            || inMode == Command.HOOKWRITE
+            || inMode == Command.HOOKEXEC
         )
         {
             if (ChallengeResponse(inMode))
@@ -1244,7 +1313,7 @@ public class TransferLogic
     public static bool Unhook()
     {
 
-        if (ChallengeResponse(CommandMode.UNHOOK))
+        if (ChallengeResponse(Command.UNHOOK))
         {
             Log.WriteLine("Unhooked!", LogType.Debug);
             return true;
@@ -1264,7 +1333,7 @@ public class TransferLogic
     public static bool Watch(UInt32 inAddr, UInt32 inSize)
     {
 
-        if (!ChallengeResponse(CommandMode.WATCH))
+        if (!ChallengeResponse(Command.WATCH))
             return false;
 
         int bytesRead = 0;
@@ -1344,7 +1413,7 @@ public class TransferLogic
                     Thread.Sleep(200);
 
                     // Just start over...					
-                    ChallengeResponse(CommandMode.WATCH.challenge(), CommandMode.WATCH.response());
+                    ChallengeResponse(Command.WATCH.Challenge(), Command.WATCH.Response());
 
                     // start over
                     arrayPos = 0;
@@ -1440,7 +1509,7 @@ public class TransferLogic
 
         // if it returns true, we might enter /m (monitor) mode, etc
         if (
-            !TransferLogic.ChallengeResponse(CommandMode.DEBUG)
+            !TransferLogic.ChallengeResponse(Command.DEBUG)
         )
         {
             Log.WriteLine("Couldn't determine if Unirom is in debug mode.", LogType.Warning);
@@ -1460,6 +1529,26 @@ public class TransferLogic
 
         // It won't return.
         return true;
+
+    }
+
+    public static void Command_TypeString(string inString)
+    {
+
+        // the sio HW only has 4 bytes available
+        // You could work out a specification and pre-send the
+        // expected text length with checksums, etc...
+        // or you cold type at a speed that gives you
+        // the chance to catch a few key strokes without
+        // entering a tight while loop.
+        Log.WriteLine("Writing raw string: " + inString);
+        byte[] bytes = System.Text.Encoding.ASCII.GetBytes(inString);
+
+        for (int i = 0; i < bytes.Length; i++)
+        {
+            activeSerial.Write(bytes, i, 1);
+            Thread.Sleep(20); // 50fps to account for pal
+        }
 
     }
 
@@ -1492,5 +1581,7 @@ public class TransferLogic
         }
 
     }
+
+
 
 }

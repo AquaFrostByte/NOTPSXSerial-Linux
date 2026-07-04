@@ -385,7 +385,7 @@ public class GDBServer
 
         // if it returns true, we might enter /m (monitor) mode, etc
         if (
-            !TransferLogic.ChallengeResponse(CommandMode.DEBUG)
+            !TransferLogic.ChallengeResponse(Command.DEBUG)
         )
         {
             Log.WriteLine("Couldn't determine if Unirom is in debug mode.", LogType.Error);
@@ -662,7 +662,7 @@ public class GDBServer
                 //Console.WriteLine( "Pausing the PSX for uploads..." );
                 lock (SerialTarget.serialLock)
                 {
-                    TransferLogic.ChallengeResponse(CommandMode.HALT);
+                    TransferLogic.ChallengeResponse(Command.HALT);
                 }
                 SendGDBResponse("");
                 break;

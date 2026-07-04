@@ -6,30 +6,11 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 
-public class Utils
+public static class Utils
 {
 
-    /// <summary>
-    /// Grabs a 32 bit hex value from standard input
-    /// </summary>		
-    public static UInt32 ParseHexa(CommandMode inCommand, string inString)
-    {
-
-        string iLower = inString.ToLowerInvariant();
-        iLower = iLower.Replace(inCommand.command().ToLowerInvariant(), "");
-
-#if DebugArgs
-        Log.WriteLine( "Parsing hexa " + inString, LogType.Debug );
-#endif
-
-        // Whatever's left should be the address
-        UInt32 outAddr = (UInt32)Convert.ToInt32(iLower, 16);
-
-        Log.Write(" - Parsed hexa: 0x" + outAddr.ToString("X8") + "\n", LogType.Debug);
-
-        return outAddr;
-
-    }
+    private static bool hasCachedDefaultConsoleColour = false;
+    private static ConsoleColor originalColour = ConsoleColor.Black;
 
     /// <summary>
     /// Red console text + returns false; a standard error response.
@@ -39,7 +20,7 @@ public class Utils
     {
 
         if (printHeader)
-            Program.PrintUsage(false);
+            Header.PrintUsage(false);
 
         Console.ForegroundColor = ConsoleColor.Red;
         Console.Write("\n\n");
@@ -52,9 +33,6 @@ public class Utils
         return false;
 
     }
-
-    private static bool hasCachedDefaultConsoleColour = false;
-    private static ConsoleColor originalColour = ConsoleColor.Black;
 
     /// <summary>
     /// Windows: sets the default console colour
@@ -78,7 +56,7 @@ public class Utils
         return (DateTime.UtcNow - new DateTime(1970, 1, 1)); // shortest way to represent the epoch?
     }
 
-    public static PlatformID realPlatform
+    public static PlatformID CurrentOS
     {
         get
         {
@@ -89,7 +67,7 @@ public class Utils
             // Mono always returns Unix (even for version numbers) when running on OSX
             // even though the correct enum exists.
 
-            if (Directory.Exists("/Applications") & Directory.Exists("/Volumes"))
+            if (Directory.Exists("/Applications") && Directory.Exists("/Volumes"))
                 deviceID = PlatformID.MacOSX;
 
             return deviceID;
@@ -97,11 +75,11 @@ public class Utils
         }
     }
 
-    public static bool inWindowsPlatform
+    public static bool IsWindowsPlatform
     {
         get
         {
-            PlatformID plat = realPlatform;
+            PlatformID plat = CurrentOS;
             if (plat == PlatformID.MacOSX || plat == PlatformID.Unix || plat == (PlatformID)128)
             {
                 return false;
@@ -137,10 +115,10 @@ public class Utils
     private const int STD_ERROR_HANDLE = -12;
     private const int INVALID_HANDLE_VALUE = -1;
 
-    public static void ApplyConsoleMode()
+    public static void InitConsole()
     {
 
-        if (!inWindowsPlatform) return;
+        if (!IsWindowsPlatform) return;
 
         IntPtr consoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
         if (consoleHandle.ToInt32() == -INVALID_HANDLE_VALUE)
@@ -166,5 +144,32 @@ public class Utils
 
     #endregion virtual processing
 
-}
+    /// <summary>
+    /// A sample (for the help menu) of how the port should be written
+    /// on this specific operating system.
+    /// </summary>    
+    public static string SampleCOMPortForEnvironment
+    {
+        get
+        {
+            switch (CurrentOS)
+            {
 
+                // windows/defaults
+                default:
+                    return "COM8";
+                // most mac drivers seem to default to this
+                case PlatformID.MacOSX:
+                    //return "/dev/cu.usbserial-********";            
+                    //return "(/dev/cu.usbserial-******** or /dev/tty.SLAB_USBtoUART";
+                    return "(/dev/cu.usb* or /dev/tty.SLAB_USBtoUART";
+                // mono's (old) unofficial "Unix" ID
+                case (PlatformID)128:
+                case PlatformID.Unix:
+                    return "/dev/ttyUSB0";
+            }
+
+        }
+    }
+
+}

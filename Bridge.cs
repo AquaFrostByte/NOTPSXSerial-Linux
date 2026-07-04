@@ -290,6 +290,9 @@ public class Bridge
     public static void MonitorSerial()
     {
 
+        Log.WriteLine("\n2-way Serial monitor active; serial data will appear below.");
+        Log.WriteLine("Note: you may type into this window.\n");
+
         const int ESCAPECHAR = 0x00;
         // Old mode (unescaped): when this reads HLTD, kdebug has halted the playstation.
         char[] last4ResponseChars = new char[] { 'x', 'x', 'x', 'x' };

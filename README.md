@@ -9,7 +9,6 @@ Serial transfer suite for Playstation 1 / Unirom
 # Links
 
 Discord: https://psx.dev
-Twitter: https://twitter.com/jonathandotcel
 
 More detailed instructions: https:///unirom.github.io
 (Including GDB, debugging, etc)
@@ -64,17 +63,17 @@ More detailed instructions: https:///unirom.github.io
 
 ## Basic Usage
 
-The hello world test executable was written by Shadow of PSXDev.net.
+The psx_helloworld.exe app can be uploaded to the PSX:
 To run it:
-* `nops /exe psx_helloworld.exe COM8`
+* `nops /exe psx_helloworld.exe /dest COM8`
 
 Where COMPORT might be COM3, COM14, etc under windows and /dev/ttyWhatever under *nix with mono.
 win: Find it by opening `devmgmt.msc` from the run box.
 mac + linux: run ./nops for some example device names
 
 e.g.
-* `nops /rom unirom_s.rom COM14`
-* `./nops /rom unirom_s.rom /dev/ttyUSB01`
+* `nops /rom unirom_s.rom /dest COM14`
+* `./nops /rom unirom_s.rom /dest /dev/ttyUSB01`
 
 Once you've specified a com port in this directory, it will be saved to `COMPORT.TXT`
 

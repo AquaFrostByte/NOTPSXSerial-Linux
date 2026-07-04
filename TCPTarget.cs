@@ -10,7 +10,6 @@
 //
 
 using System;
-using System.IO.Ports;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -87,7 +86,7 @@ public class TCPTarget : TargetDataPort
     public static byte[] socketBuffer_Receive = new byte[socketBufferSize];
 
     public RingBuffer ringBuffer_Receive = new RingBuffer(ringBufferSize);
-    protected SIOSpeed connectionType;
+    protected SIOBaud connectionType;
 
     override public int BytesToRead
     {
@@ -106,11 +105,6 @@ public class TCPTarget : TargetDataPort
         }
     }
 
-    // Unused place-holders, counter-parts to serial properties used in program
-    override public Handshake Handshake { get; set; }
-    override public bool DtrEnable { get; set; }
-    override public bool RtsEnable { get; set; }
-
     override public int ReadTimeout
     {
         get { return socket.ReceiveTimeout; }
@@ -128,7 +122,7 @@ public class TCPTarget : TargetDataPort
     static IPEndPoint remoteEndpoint;
     static IPAddress ip;
 
-    public override bool SkipAcks => connectionType == SIOSpeed.FTDI;
+
 
     public override void Open()
     {
@@ -277,12 +271,11 @@ public class TCPTarget : TargetDataPort
 
     }
 
-    public TCPTarget(string remoteHost, UInt32 remotePort, SIOSpeed connectionType) : base(remoteHost, remotePort, connectionType)
+    public TCPTarget(string remoteHost, UInt32 remotePort, PortConfig inConfig) : base(inConfig)
     {
         socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         ip = IPAddress.Parse(remoteHost);
         remoteEndpoint = new IPEndPoint(ip, (int)remotePort);
-        this.connectionType = connectionType;
     }
 
     private void RecieveCallback(IAsyncResult ar)

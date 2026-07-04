@@ -7,20 +7,42 @@
 using System;
 using System.IO.Ports;
 
+// All configs for all port types.
+public class PortConfig
+{
+    // Regular serial stuff
+    public Parity parity = Parity.None;
+    public int dataBits = 8;
+    public StopBits stopBits = StopBits.One;
+    public int readTimeout = 500;
+    public int writeTimeout = 500;
+
+    // SharkLink and Yaroze compat
+    public Handshake handshake = Handshake.None;
+    public bool dtrEnable = true;
+    public bool rtsEnable = true;
+
+    // USB Mod
+    public bool skipAcks = false;
+
+    // TCP stuff
+    public bool isTCP = false;
+    public string tcpTargetDevice = "";
+    public UInt32 tcpTargetPort = 0;
+}
+
 abstract public class TargetDataPort
 {
-    public TargetDataPort(string portName, SIOSpeed connectionType, int baudRate, Parity parity, int dataBits, StopBits stopBits) { }
-    public TargetDataPort(string remoteHost, UInt32 remotePort, SIOSpeed connectionType) { }
+
+    public PortConfig config;
+
+    public TargetDataPort(PortConfig inConfig) { config = inConfig; }
 
     abstract public int BytesToRead { get; }
     abstract public int BytesToWrite { get; }
-    abstract public Handshake Handshake { get; set; }
-    abstract public bool DtrEnable { get; set; }
-    abstract public bool RtsEnable { get; set; }
+
     abstract public int ReadTimeout { get; set; }
     abstract public int WriteTimeout { get; set; }
-
-    abstract public bool SkipAcks { get; }
 
     abstract public void Open();
     abstract public void Close();
