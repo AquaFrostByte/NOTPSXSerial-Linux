@@ -238,12 +238,7 @@ internal partial class Program
             return true;
         }
 
-        // Quick warning:
-        if (useCustomBauds && pendingBuiltinSpeed != SIOBaud.DEFAULT)
-        {
-            Utils.Error("Don't mix /fast /medi and /slow with /pcbaud /psxbaud");
-            return false;
-        }
+
 
         // we just did 'nops /fast /m' or something
         if (allArgsAreSecondary) return true;

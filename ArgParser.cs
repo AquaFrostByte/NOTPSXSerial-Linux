@@ -448,6 +448,13 @@ public static class ArgParser
 
         }
 
+        // Quick warning:
+        if (useCustomBauds && pendingBuiltinSpeed != SIOBaud.DEFAULT)
+        {
+            Utils.Error("Don't mix /fast /medi and /slow with /pcbaud /psxbaud");
+            return false;
+        }
+
         // Cache the com port, or load the cached value
         if (string.IsNullOrEmpty(destDeviceOrIP))
         {
