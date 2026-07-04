@@ -54,22 +54,6 @@ public class Log
         Console.ForegroundColor = logColor;
     }
 
-    //public static void Write( string inMessage = "", LogType inType = LogType.Info ) {
-
-    //    ConsoleColor originalColor = Console.ForegroundColor;
-
-    //    if ( (SubscribedEvents & inType) == 0 )
-    //        return;
-
-    //    SetColorByLogType( inType );
-
-    //    Console.Write( inMessage );
-
-    //    if ( (inType & LogType.Stream) == 0 ){
-    //        Console.ForegroundColor = originalColor;
-    //    }
-    //}
-
     // buffered output version, force flushed on timeout (only Write for now)
     public static void Write(string inMessage = "", LogType inType = LogType.Info)
     {
@@ -105,7 +89,7 @@ public class Log
         ResetFlushTimer();
     }
 
-    private static void FlushBuffer(object state)
+    public static void FlushBuffer(object state = null)
     {
         if (byteCount > 0)
         {
@@ -123,7 +107,7 @@ public class Log
         // force flush every 15 millis, stays a bit under a PSX vsync interval
         flushTimer = new Timer(FlushBuffer, null, 15, Timeout.Infinite);
     }
-    // END AI stuff
+
 
     public static void WriteLine(string inMessage = "", LogType inType = LogType.Info)
     {

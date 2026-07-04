@@ -41,7 +41,12 @@ public class Header
         Log.Write("      - Any flavour of *nix/OSX\n");
         Log.Write("\n\n");
 
-        if (justTheTip) return;
+        if (justTheTip)
+        {
+            Log.FlushBuffer();
+            return;
+        }
+
 
         // COM8, /dev/tty*, /dev/cu.usbserial*, etc
         string suggestedComPort = Utils.SampleCOMPortForEnvironment;
@@ -135,6 +140,7 @@ public class Header
         Log.Write($"                at about 1 char per frame  : nops /type 'something'\n");
 
         Log.Write("\n");
+        Log.FlushBuffer();
 
     }
 
