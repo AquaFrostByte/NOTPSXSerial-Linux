@@ -354,6 +354,7 @@ public static class ArgParser
                     continue;
 
                 case Command.FTDI:
+                    enterFTDIMode = true;
                     pendingBuiltinSpeed = SIOBaud.FTDI;
                     continue;
 

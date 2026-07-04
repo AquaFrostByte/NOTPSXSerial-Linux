@@ -80,7 +80,7 @@ public enum SIOBaud : UInt32
     FAST,
 
     // Dummy speed values using dan's FTDI mod for Power Replay carts
-    [Baud(1000000, 1000000, 0x0000000, true)]
+    [Baud(2000000, 2000000, 0x0000000, true)]
     FTDI,
 }
 
