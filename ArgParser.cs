@@ -718,8 +718,8 @@ public static class ArgParser
 
         if (!isValid)
         {
-            string validBauds = PSXBauds.GetValidPSXBaudsString();
-            return Utils.Error($"Invalid PSX baud rate, the following are supported:\n{validBauds}\n\n");
+            string baudsError = PSXBauds.GetBaudsErrorString();
+            return Utils.Error(baudsError);
         }
 
         outBaud = parsedSpeed;

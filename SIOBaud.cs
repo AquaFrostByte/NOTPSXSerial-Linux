@@ -6,59 +6,45 @@ using System;
 
 public static class PSXBauds
 {
-
-    public enum ValidPSXBauds : UInt32
-    {
-
-        DIV_1 = 2073600, // max baud
-        DIV_2 = 1036800,
-        DIV_3 = 691200,
-        DIV_4 = 518400,  // nops' default for /fast
-        DIV_5 = 414720,  // nops' default for /medi
-        DIV_6 = 345600,
-        DIV_7 = 296228,
-        DIV_8 = 259200,
-        DIV_9 = 230400,
-        DIV_10 = 207360,
-        DIV_11 = 188509,
-        DIV_12 = 172800,
-        DIV_13 = 159507,
-        DIV_14 = 148114,
-        DIV_15 = 138240,
-        DIV_16 = 129600,
-        DIV_17 = 121976,
-        DIV_18 = 115200, // nops' default for /slow
-    }
+    const UInt32 baseBaud = 2073600;
+    // max # integer divisions of the base baud;
+    // arbitrary, but this gets us at least 28.8k
+    const UInt32 maxDivisor = 74;
 
     public static bool IsValidPSXBaud(UInt32 baud)
     {
 
-        // Time for newer .NET?
-        UInt32[] bauds = (UInt32[])Enum.GetValues(typeof(ValidPSXBauds));
-        for (int i = 0; i < bauds.Length; i++)
+        for (UInt32 i = 1; i < maxDivisor; i++)
         {
-            if (baud == (UInt32)bauds[i]) return true;
+            UInt32 div = baseBaud / i;
+            if (div == baud) { return true; }
         }
 
         return false;
 
     }
 
-    public static string GetValidPSXBaudsString()
+    public static string GetBaudsErrorString()
     {
 
-        string returnString = "";
+        string errString = $"Invalid PSX baud rate. It should be an integer division of 2073600:\nE.g.:\n\n";
 
-        UInt32[] bauds = (UInt32[])Enum.GetValues(typeof(ValidPSXBauds));
-        for (int i = 0; i < bauds.Length; i++)
+        // Clamp it at 20 lines
+        for (UInt32 i = 1; i < 20; i++)
         {
-            UInt32 baud = (UInt32)bauds[i];
-            returnString += $"- {baud}\n";
+            UInt32 baud = (baseBaud / i);
+            errString += $"> DIV {i} = {baud}";
+
+            if (baud == SIOBaud.FAST.PSXSpeed()) errString += " (nops' default for /FAST)\n";
+            else if (baud == SIOBaud.MEDI.PSXSpeed()) errString += " (nops' default for /MEDI)\n";
+            else if (baud == SIOBaud.DEFAULT.PSXSpeed()) errString += " (nops' default for /SLOW)\n";
+            else errString += "\n";
+
         }
 
-        return returnString;
-    }
+        return errString;
 
+    }
 
 }
 
