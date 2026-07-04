@@ -126,6 +126,14 @@ public static class ArgParser
         ParserState ps = new ParserState(inArgs.ToList());
 
 
+        string upgradeWarning = "\nPlease note that NOPS now expects '/dest' or '/d' before the target serial/TCP device.\n\n"
+        + "E.g.:\n"
+        + "    /dest COM3             instead of:    COM3\n"
+        + "    /d COM3                instead of:    COM3\n"
+        + "    /dest /dev/ttyUSB1234  instead of:    /dev/ttyUSB1234\n\n"
+        + "Once this is cached in comport.txt you can ignore it.\n";
+
+
         while (!ps.Empty)
         {
 
@@ -136,7 +144,7 @@ public static class ArgParser
 
             if (newCommand == Command.NOT_SET)
             {
-                return Utils.Error($"Unknown command: {cmdStr}");
+                return Utils.Error($"Unknown command: {cmdStr}\n{upgradeWarning}");
             }
 
             // We can only have one main command like /exe, /rom, /mcdn, etc
@@ -152,7 +160,7 @@ public static class ArgParser
                 }
 
                 mainCommand = newCommand;
-                
+
             }
 
             switch (newCommand)
@@ -430,13 +438,7 @@ public static class ArgParser
                 Utils.Error("Unknown arg! " + ps.remainingArgs[i]);
             }
 
-            string notice = "\nPlease note that NOPS now expects '/dest' before the target serial/TCP device.\n\n"
-            + "E.g.:\n"
-            + "    /dest COM3             instead of:    COM3\n"
-            + "    /dest /dev/ttyUSB1234  instead of:    /dev/ttyUSB1234\n\n"
-            + "Once this is cached in comport.txt you can ignore it.\n";
-
-            Log.WriteLine(notice);
+            Log.WriteLine(upgradeWarning);
 
             return false;
 
