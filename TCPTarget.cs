@@ -1,4 +1,8 @@
-﻿//
+﻿// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+//
 // For targeting a TCP client connnected to the serial port.
 //
 // E.g. an ESP32 on wifi, which pushes the raw bytes back

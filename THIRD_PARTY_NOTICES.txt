@@ -1,0 +1,4 @@
+Third party components:
+
+ELFSharp is licensed under the LLVM Release License.
+See ELFSharp_license.txt.
