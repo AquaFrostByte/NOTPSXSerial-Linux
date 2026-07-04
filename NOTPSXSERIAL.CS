@@ -262,6 +262,9 @@ internal partial class Program
         }
         Log.WriteLine("...done!\n\n", LogType.Debug);
 
+        // Flush out the buffer before higher speed logging
+        Log.FlushBuffer();
+
         //
         // Process the primary commands
         //
