@@ -31,9 +31,6 @@ public static class GlobalState
     public static string argFileName;         // input or output file
     public static byte[] argFileRawBytes;     // auto-read file contents for input files
 
-    // No primary Command, just change speed, open some ports, and monitor
-    public static bool allArgsAreSecondary = false;
-
     // Older /fast /medi /slow do not need an okay from the PSX    
     public static SIOBaud pendingBuiltinSpeed = SIOBaud.DEFAULT;
 
@@ -128,9 +125,6 @@ public static class ArgParser
 
         ParserState ps = new ParserState(inArgs.ToList());
 
-        // Are we using secondary args only? e.g. /fast /m
-        // in this case, there's no point processing the rest of the input
-        allArgsAreSecondary = true;
 
         while (!ps.Empty)
         {
@@ -158,8 +152,7 @@ public static class ArgParser
                 }
 
                 mainCommand = newCommand;
-                allArgsAreSecondary = false;
-
+                
             }
 
             switch (newCommand)

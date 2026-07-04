@@ -200,8 +200,6 @@ internal partial class Program
 
             if (!NewSIO(pendingBuiltinSpeed.PCSpeed())) return false;
 
-
-
         }
 
 
@@ -241,7 +239,12 @@ internal partial class Program
 
 
         // we just did 'nops /fast /m' or something
-        if (allArgsAreSecondary) return true;
+        // We got only secondary commands like `/fast /monitor /dest COM3`
+        // There's nothing to upload/download next, so early return
+        if (mainCommand == Command.NOT_SET)
+        {
+            return true;
+        }
 
 
         //
