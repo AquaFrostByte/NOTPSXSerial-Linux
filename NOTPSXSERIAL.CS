@@ -322,7 +322,6 @@ internal partial class Program
             case Command.WATCH:
                 TransferLogic.Watch(argAddr, argSize);
                 return true;
-                break;
 
             // Debug funcs
 
