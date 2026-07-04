@@ -132,6 +132,11 @@ internal partial class Program
 
         Header.PrintUsage(true);
 
+        if (usingCachedComportOrIP)
+        {
+            Log.WriteLine("Using cached /dest " + destDeviceOrIP + " from comport.txt\n");
+        }
+
         //
         // Process the secondary/standalone/baudrate commands
         // /fast, /slow, /m, etc
@@ -236,8 +241,6 @@ internal partial class Program
             return true;
         }
 
-
-
         // we just did 'nops /fast /m' or something
         // We got only secondary commands like `/fast /monitor /dest COM3`
         // There's nothing to upload/download next, so early return
@@ -251,13 +254,7 @@ internal partial class Program
         // A little cleanup...
         //
 
-        if (usingCachedComportOrIP)
-        {
-            Log.WriteLine("Using device " + destDeviceOrIP + " from comport.txt\n");
-        }
-
         // Clear the SIO buffer incase the last program has been spamming
-
         Log.WriteLine("Emptying buffer... ", LogType.Debug);
         while (activeSerial.BytesToRead != 0)
         {
