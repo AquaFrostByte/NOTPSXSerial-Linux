@@ -28,7 +28,7 @@ public static class GlobalState
     public static UInt32 argListenPort = 0;   // the listen port we'll use for bridge mode
 
     public static string argFileName;         // input or output file
-    public static byte[] inFile;              // auto-read file contents for input files
+    public static byte[] argFileRawBytes;              // auto-read file contents for input files
 
     // No primary Command, just change speed, open some ports, and monitor
     public static bool allArgsAreSecondary = false;
@@ -173,14 +173,14 @@ public static class ArgParser
 
                 case Command.SEND_EXE:
                 case Command.SEND_ROM:
-                    if (!GetInputFileArg(ps, ref argFileName))
+                    if (!GetInputFileArgAndReadData(ps, ref argFileName, ref argFileRawBytes))
                     {
                         return false;
                     }
                     continue;
 
                 case Command.SEND_BIN:
-                    if (!GetInputFileArg(ps, ref argFileName))
+                    if (!GetInputFileArgAndReadData(ps, ref argFileName, ref argFileRawBytes))
                     {
                         return false;
                     }
@@ -287,7 +287,7 @@ public static class ArgParser
                     {
                         return false;
                     }
-                    if (!GetInputFileArg(ps, ref argFileName))
+                    if (!GetInputFileArgAndReadData(ps, ref argFileName, ref argFileRawBytes))
                     {
                         return false;
                     }
@@ -518,7 +518,7 @@ public static class ArgParser
     } //VerifyArgs
 
 
-    static bool GetInputFileArg(ParserState ps, ref string outFileName)
+    static bool GetInputFileArgAndReadData(ParserState ps, ref string outFileName, ref byte[] outFileBytes)
     {
 
         if (ps.Empty)
@@ -530,7 +530,7 @@ public static class ArgParser
 
         try
         {
-            inFile = File.ReadAllBytes(outFileName);
+            outFileBytes = File.ReadAllBytes(outFileName);
         }
         catch (System.Exception e)
         {

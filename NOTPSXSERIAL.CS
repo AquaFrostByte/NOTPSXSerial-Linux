@@ -277,15 +277,15 @@ internal partial class Program
             // Upload:
 
             case Command.SEND_EXE:
-                TransferLogic.Command_SendEXE(inFile);
+                TransferLogic.Command_SendEXE(argFileRawBytes);
                 break;
 
             case Command.SEND_BIN:
-                TransferLogic.Command_SendBin(argAddr, inFile);
+                TransferLogic.Command_SendBin(argAddr, argFileRawBytes);
                 break;
 
             case Command.SEND_ROM:
-                TransferLogic.Command_SendROM(argAddr, inFile);
+                TransferLogic.Command_SendROM(argAddr, argFileRawBytes);
                 break;
 
             // Program Flow
@@ -397,7 +397,7 @@ internal partial class Program
             // Memory card 
 
             case Command.MCUP:
-                if (!TransferLogic.Command_MemcardUpload(argMemcardNum, inFile)) return false;
+                if (!TransferLogic.Command_MemcardUpload(argMemcardNum, argFileRawBytes)) return false;
                 break;
 
             case Command.MCDOWN:
