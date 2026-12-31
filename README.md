@@ -6,6 +6,12 @@ C++20, no Mono, no dependencies beyond the system libraries.
 
 Commands, options and the serial protocol are those of nops v18 (8.0.M).
 
+# IMPORTANT
+
+I am not skilled enougth to program this myself so i let Claude Opus 5.6 Xhigh remake it.
+
+so yes THIS IS FULLY VIBE CODED AND WILL NOT BE SUPPORTED BY ME (sorry in advance for making more slop :p)
+
 ## Build
 
     make                    # builds ./nops
