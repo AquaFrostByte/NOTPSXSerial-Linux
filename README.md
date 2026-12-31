@@ -1,6 +1,12 @@
 
 ![](social_card_PNG.png)
 
+# IMPORTANT
+
+I am not skilled enougth to program this myself so i let Claude Opus 5.6 Xhigh remake it.
+
+so yes THIS IS FULLY VIBE CODED AND WILL NOT BE SUPPORTED BY ME (sorry in advance for making more slop :p)
+
 # NoPS - NotPsxSerial
 Aug 2022 - github.com/JonathanDotCel
 
